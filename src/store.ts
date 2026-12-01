@@ -97,6 +97,8 @@ interface AppState {
   aboutOpen: boolean;
   /** File → Import from Link… is open. */
   importOpen: boolean;
+  /** A link to start Import from Link with (e.g. pasted in Open Remote). */
+  importLink: string | null;
   /** Whether the Publish dialog is showing. */
   publishOpen: boolean;
   /** Whether the Published Documents window is showing. */
@@ -138,7 +140,7 @@ interface AppState {
   setLightbox(src: string | null): void;
   setRemoteBrowser(mode: "open" | "save" | null): void;
   setAboutOpen(open: boolean): void;
-  setImportOpen(open: boolean): void;
+  setImportOpen(open: boolean, link?: string): void;
   setRemoteDrop(paths: string[] | null): void;
   setPublishOpen(open: boolean): void;
   setPublishedOpen(open: boolean): void;
@@ -232,6 +234,7 @@ export const useStore = create<AppState>()((set, get) => ({
   remoteBrowser: null,
   aboutOpen: false,
   importOpen: false,
+  importLink: null,
   remoteDrop: null,
   publishOpen: false,
   publishedOpen: false,
@@ -359,8 +362,8 @@ export const useStore = create<AppState>()((set, get) => ({
     if (get().aboutOpen !== open) set({ aboutOpen: open });
   },
 
-  setImportOpen(open) {
-    if (get().importOpen !== open) set({ importOpen: open });
+  setImportOpen(open, link) {
+    set({ importOpen: open, importLink: open ? (link ?? null) : null });
   },
 
   setRemoteBrowser(mode) {

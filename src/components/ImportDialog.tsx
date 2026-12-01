@@ -49,7 +49,7 @@ export function ImportDialog() {
 function Import() {
   const close = () => useStore.getState().setImportOpen(false);
   const [targets, setTargets] = useState<PublishTarget[] | null>(null);
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(() => useStore.getState().importLink ?? "");
   const [keepLinked, setKeepLinked] = useState(() => localStorage.getItem(LINK_KEY) !== "0");
   const [where, setWhere] = useState<Where>(() => (localStorage.getItem(WHERE_KEY) === "remote" ? "remote" : "mac"));
   const [busy, setBusy] = useState(false);

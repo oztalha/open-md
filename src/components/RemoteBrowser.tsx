@@ -485,7 +485,9 @@ function Browser({ mode }: { mode: "open" | "save" }) {
         close();
         void useStore.getState().openPaths([source]);
       } else {
-        setError("That link isn't a page published from this Mac. To get it as a new file, use File \u2192 Import from Link\u2026 (\u21e7\u2318I).");
+        // Not published from here: import it, starting from this link.
+        close();
+        useStore.getState().setImportOpen(true, p);
       }
       return;
     }
