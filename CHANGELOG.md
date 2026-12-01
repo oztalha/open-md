@@ -5,6 +5,12 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.20] — 2026-12-01
+
+### Fixed
+- A remote file opened through a symlink (/home/me/… and /local/home/me/…)
+  opened a second tab; it now switches to the tab already showing it.
+
 ## [0.21.19] — 2026-12-01
 
 ### Changed
@@ -816,6 +822,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.20]: https://github.com/oztalha/open-md/releases/tag/v0.21.20
 [0.21.19]: https://github.com/oztalha/open-md/releases/tag/v0.21.19
 [0.21.18]: https://github.com/oztalha/open-md/releases/tag/v0.21.18
 [0.21.17]: https://github.com/oztalha/open-md/releases/tag/v0.21.17

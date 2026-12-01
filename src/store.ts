@@ -14,6 +14,7 @@ import {
   pickSavePath,
   readRemoteFile,
   readTextFile,
+  realPath,
   showError,
   reportMissingFile,
   writeRemoteFile,
@@ -210,6 +211,19 @@ const initialZoom = clampZoom(Number(localStorage.getItem("zoom")) || 1);
 applyZoom(initialZoom);
 
 /** Read errors meaning "the file isn't there" (local `os error 2`, or ssh `cat`). */
+// Remote files' real paths (symlinks resolved), by `host:path`, so one file
+// opened as /home/me/… and as /local/home/me/… is one tab.
+const remoteReal = new Map<string, Promise<string>>();
+function realRemote(host: string, path: string): Promise<string> {
+  const key = `${host}:${path}`;
+  let real = remoteReal.get(key);
+  if (!real) {
+    real = realPath(host, path).catch(() => path);
+    remoteReal.set(key, real);
+  }
+  return real;
+}
+
 function isNotFound(msg: string): boolean {
   return /No such file or directory|os error 2/i.test(msg);
 }
@@ -604,6 +618,16 @@ export const useStore = create<AppState>()((set, get) => ({
       get().selectTab(existing.id);
       if (line) revealLine(existing.id, line, isCodePath(path));
       return;
+    }
+    // Open under another path to the same file (a symlink)? Activate that tab.
+    const real = await realRemote(host, path);
+    const sameHost = Object.values(get().docs).filter((d) => d.remote?.host === host && d.remote.path !== path);
+    for (const d of sameHost) {
+      if ((await realRemote(host, d.remote!.path)) === real) {
+        get().selectTab(d.id);
+        if (line) revealLine(d.id, line, isCodePath(path));
+        return;
+      }
     }
     const remote: RemoteRef = { host, path };
     const key = remoteUrl(remote);
