@@ -21,7 +21,7 @@ import {
 } from "./ipc";
 import { allEditorViews, getEditorView } from "./editor/registry";
 import { useSettings } from "./settings";
-import { isGithubUrl, isValidHost, parseOpenSpec, remoteUrl, splitLineSuffix } from "./remote";
+import { isGithubUrl, isValidHost, parseOpenSpec, plainPath, remoteUrl, splitLineSuffix } from "./remote";
 import { addRecent, getRecents, removeRecent } from "./recent";
 import { revealLine } from "./reveal";
 import { formatMarkdown } from "./format";
@@ -213,9 +213,9 @@ function isNotFound(msg: string): boolean {
 }
 
 /** Tell the user a file is gone; offer to drop it from Recents if it's there. */
-async function missingFile(spec: string, where: string): Promise<void> {
+async function missingFile(spec: string, where: string, detail?: string): Promise<void> {
   const inRecents = getRecents().some((r) => r.spec === spec);
-  if (await reportMissingFile(where, inRecents)) removeRecent(spec);
+  if (await reportMissingFile(where, inRecents, detail)) removeRecent(spec);
 }
 
 export const useStore = create<AppState>()((set, get) => ({
@@ -612,7 +612,12 @@ export const useStore = create<AppState>()((set, get) => ({
       // Raster images are fetched by the preview, not read as text.
       content = isImagePath(path) ? "" : await readRemoteFile(host, path);
     } catch (err) {
-      if (isNotFound(String(err))) await missingFile(key, `${host}:${path}`);
+      opening.delete(key);
+      // A path pasted from a chat can hold look-alike characters (a
+      // non-breaking hyphen, a zero-width space): try it made plain.
+      const plain = plainPath(path);
+      if (isNotFound(String(err)) && plain !== path) return get().openRemote(host, plain, line);
+      if (isNotFound(String(err))) await missingFile(key, `${host}:${path}`, String(err));
       else await showError(String(err));
       return;
     } finally {

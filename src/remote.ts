@@ -120,3 +120,18 @@ export function remoteUrl(ref: RemoteRef): string {
   const params = new URLSearchParams({ host: ref.host, path: ref.path });
   return `mdviewer://open?${params.toString()}`;
 }
+
+/**
+ * A path as pasted from a chat or a web page, with the look-alike characters
+ * they slip in made plain: zero-width spaces and soft hyphens dropped,
+ * non-breaking and Unicode hyphens turned into "-", non-breaking spaces into
+ * spaces, and surrounding whitespace trimmed. Tried when the path as given
+ * isn't found (a real file name rarely holds these).
+ */
+export function plainPath(path: string): string {
+  return path
+    .replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, "")
+    .replace(/[\u2010-\u2013\u2212\ufe63\uff0d]/g, "-")
+    .replace(/[\u00a0\u202f\u2007]/g, " ")
+    .trim();
+}

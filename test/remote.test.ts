@@ -34,3 +34,9 @@ test("github:owner/repo@ref hosts", () => {
     expect(isGithubHost(bad)).toBe(false);
   }
 });
+
+test("plainPath makes pasted look-alike characters plain", () => {
+  const { plainPath } = require("../src/remote");
+  expect(plainPath("/home/ozt/rerun‑last​-week/RESULTS.md ")).toBe("/home/ozt/rerun-last-week/RESULTS.md");
+  expect(plainPath("/a/b.md")).toBe("/a/b.md");
+});

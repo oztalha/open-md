@@ -152,9 +152,21 @@ export function confirmReloadDiscard(title: string): Promise<boolean> {
  * A file that's gone (moved or deleted). With `inRecents`, offer to drop it
  * from Recents; resolves true if the user chose to.
  */
-export async function reportMissingFile(where: string, inRecents: boolean): Promise<boolean> {
+export async function reportMissingFile(where: string, inRecents: boolean, detail?: string): Promise<boolean> {
   const name = where.split("/").pop() || where;
-  const text = `“${name}” isn't there anymore; it may have been moved or deleted.\n\n${where}`;
+  // Characters that look like plain ones but aren't make a path "not found".
+  const odd = [...new Set([...where].filter((c) => c.charCodeAt(0) > 126 || c.charCodeAt(0) < 32))].map(
+    (c) => `U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+  );
+  const reason = detail
+    ?.split("\n")
+    .map((l) => l.trim())
+    .filter((l) => /no such file|not found|cannot|denied/i.test(l))
+    .pop();
+  const text =
+    `“${name}” isn't there anymore; it may have been moved or deleted.\n\n${where}` +
+    (odd.length ? `\n\nThe path holds characters that look like ordinary ones but aren't (${odd.join(", ")}); it may have been copied from a chat or web page.` : "") +
+    (reason ? `\n\n${reason}` : "");
   if (!inRecents) {
     await message(text, { title: "File Not Found", kind: "warning" });
     return false;

@@ -5,6 +5,15 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.18] — 2026-12-01
+
+### Fixed
+- A remote path pasted from a chat or web page could say "isn't there
+  anymore" because it held look-alike characters (a non-breaking hyphen, a
+  zero-width space). OpenMD now tries the path made plain before giving up,
+  and the File Not Found message names any such characters and shows the
+  remote side's error.
+
 ## [0.21.17] — 2026-11-20
 
 ### Added
@@ -800,6 +809,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.18]: https://github.com/oztalha/open-md/releases/tag/v0.21.18
 [0.21.17]: https://github.com/oztalha/open-md/releases/tag/v0.21.17
 [0.21.16]: https://github.com/oztalha/open-md/releases/tag/v0.21.16
 [0.21.15]: https://github.com/oztalha/open-md/releases/tag/v0.21.15
