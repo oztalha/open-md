@@ -9,6 +9,7 @@ import { revealLine } from "../reveal";
 import { readRemoteFile, searchFiles } from "../ipc";
 import { basename, displayTitle, isCodePath } from "../types";
 import { matcher, searchText, snippet } from "../fileSearch";
+import { showRecentContextMenu, showTileContextMenu } from "../contextMenu";
 import type { LineHit, SearchOptions } from "../fileSearch";
 
 const OPTS_KEY = "fileSearchOptions";
@@ -225,6 +226,13 @@ export function FileSearch({ children }: { children: ReactNode }) {
     setNamesOnly(!namesOnly);
     localStorage.setItem(NAMES_KEY, namesOnly ? "0" : "1");
   };
+  // Right-click a result: the same menu as its tab (open) or its Recent entry.
+  const showMenu = (e: React.MouseEvent, r: FileResult) => {
+    e.preventDefault();
+    if (r.docId && useStore.getState().docs[r.docId]) void showTileContextMenu(r.docId);
+    else if (r.path) void showRecentContextMenu(r.host ? remoteUrl({ host: r.host, path: r.path }) : r.path);
+  };
+
   const openByName = (r: FileResult) => {
     const s = useStore.getState();
     if (r.docId && s.docs[r.docId]) s.selectTab(r.docId);
@@ -324,6 +332,7 @@ export function FileSearch({ children }: { children: ReactNode }) {
                 className="file-search-hit file-search-name-hit"
                 title={r.host ? `${r.host}:${r.path}` : r.path}
                 onClick={() => openByName(r)}
+                onContextMenu={(e) => showMenu(e, r)}
               >
                 <span className="file-search-text">
                   {snippet(r.label, re).map((p, i) => (p.match ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>))}
@@ -338,7 +347,11 @@ export function FileSearch({ children }: { children: ReactNode }) {
             !namesOnly &&
             results.map((r) => (
               <div key={`${r.where}:${r.path}:${r.docId ?? ""}`} className="file-search-file">
-                <div className="file-search-file-name" title={r.host ? `${r.host}:${r.path}` : r.path}>
+                <div
+                  className="file-search-file-name"
+                  title={r.host ? `${r.host}:${r.path}` : r.path}
+                  onContextMenu={(e) => showMenu(e, r)}
+                >
                   <span className="sidebar-name">{r.label}</span>
                   <span className="sidebar-hint">
                     {r.docId ? "open · " : ""}
@@ -347,7 +360,12 @@ export function FileSearch({ children }: { children: ReactNode }) {
                   </span>
                 </div>
                 {r.hits.map((h) => (
-                  <button key={h.line} className="file-search-hit" onClick={() => openHit(r, h.line)}>
+                  <button
+                    key={h.line}
+                    className="file-search-hit"
+                    onClick={() => openHit(r, h.line)}
+                    onContextMenu={(e) => showMenu(e, r)}
+                  >
                     <span className="file-search-line">{h.line}</span>
                     <span className="file-search-text">
                       {snippet(h.text, re).map((p, i) => (p.match ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>))}

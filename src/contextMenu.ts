@@ -1,9 +1,9 @@
 import { Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { useStore } from "./store";
+import { browseRemoteAt, useStore } from "./store";
 import { keybindFor, useSettings } from "./settings";
 import { copyToClipboard, downloadRemote, pickDownloadPath, showError } from "./ipc";
-import { isPinned, removeRecent, togglePin } from "./recent";
+import { getRecents, isPinned, removeRecent, togglePin } from "./recent";
 import { remoteUrl } from "./remote";
 import { parseOpenSpec } from "./remote";
 import { basename } from "./types";
@@ -111,16 +111,39 @@ export async function showRecentContextMenu(spec: string): Promise<void> {
 
   const pinned = isPinned(spec);
   const label = basename(parsed.kind === "remote" ? parsed.ref.path : parsed.path);
+  const inRecents = pinned || getRecents().some((e) => e.spec === spec);
+  // The file as a document, to look up where it was published.
+  const asDoc = {
+    id: "",
+    title: label,
+    content: "",
+    saved: "",
+    path: parsed.kind === "remote" ? null : parsed.path,
+    remote: parsed.kind === "remote" ? parsed.ref : null,
+  };
+  const published = latestPublished(asDoc);
+  const settings = useSettings.getState().settings;
+  const item = (text: string, action: () => void, keyId?: string) => {
+    const accelerator = keyId ? keybindFor(settings, keyId) : "";
+    return MenuItem.new({ text, action, ...(accelerator ? { accelerator } : {}) });
+  };
+  const dirOf = (p: string) => p.slice(0, p.lastIndexOf("/")) || "/";
 
   const items = await Promise.all([
-    MenuItem.new({ text: "Open", action: () => void useStore.getState().openPaths([spec]) }),
-    MenuItem.new({ text: "Copy Path", action: () => void copyToClipboard(path) }),
+    item("Open", () => void useStore.getState().openPaths([spec])),
+    item("Copy Path", () => void copyToClipboard(path), "copy-path"),
+    ...(published ? [item("Copy Published Link", () => void copyToClipboard(published.url), "copy-published")] : []),
+    item(pinned ? "Unpin" : "Pin", () => togglePin(spec, label)),
     PredefinedMenuItem.new({ item: "Separator" }),
-    MenuItem.new({ text: pinned ? "Unpin" : "Pin", action: () => togglePin(spec, label) }),
-    MenuItem.new({
-      text: pinned ? "Remove" : "Remove from Recents",
-      action: () => removeRecent(spec),
-    }),
+    parsed.kind === "remote"
+      ? item("Show in File Browser", () => browseRemoteAt(parsed.ref.host, dirOf(parsed.ref.path)))
+      : item("Reveal in Finder", () => void revealItemInDir(parsed.path)),
+    ...(inRecents
+      ? [
+          PredefinedMenuItem.new({ item: "Separator" }),
+          item(pinned ? "Remove" : "Remove from Recents", () => removeRecent(spec)),
+        ]
+      : []),
   ]);
   const menu = await Menu.new({ items });
   await menu.popup();

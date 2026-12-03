@@ -5,6 +5,14 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.22] — 2026-12-03
+
+### Added
+- Right-click a Search in Files result (its file name or a matching line):
+  an open file gets its tab's menu; any other file the Recent menu.
+- The Recent (and Pinned) right-click menu has Copy Published Link, and
+  Reveal in Finder or Show in File Browser, like a tab's.
+
 ## [0.21.21] — 2026-12-03
 
 ### Added
@@ -829,6 +837,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.22]: https://github.com/oztalha/open-md/releases/tag/v0.21.22
 [0.21.21]: https://github.com/oztalha/open-md/releases/tag/v0.21.21
 [0.21.20]: https://github.com/oztalha/open-md/releases/tag/v0.21.20
 [0.21.19]: https://github.com/oztalha/open-md/releases/tag/v0.21.19
