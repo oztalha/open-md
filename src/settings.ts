@@ -24,7 +24,7 @@ export interface Settings {
   defaultMode: ViewMode;
   /** Reformat markdown with Prettier on every save. */
   formatOnSave: boolean;
-  /** Copy Path (⌘⌥C) prefixes remote paths with `host:` when true. */
+  /** Copy Path (⇧⌘C) prefixes remote paths with `host:` when true. */
   copyPathWithHost: boolean;
   /** SSH host used when an mdviewer:// link or `mdv` command omits one. */
   defaultRemoteHost: string;
@@ -58,6 +58,7 @@ export const KEYBINDS: KeybindDef[] = [
   { id: "export-html", label: "Export as HTML…", kind: "menu", defaultKey: "Shift+CmdOrCtrl+E" },
   { id: "reload", label: "Reload", kind: "menu", defaultKey: "CmdOrCtrl+R" },
   { id: "copy-path", label: "Copy path", kind: "menu", defaultKey: "Shift+CmdOrCtrl+C" },
+  { id: "copy-published", label: "Copy published link", kind: "menu", defaultKey: "Alt+Shift+CmdOrCtrl+C" },
   { id: "close-pane", label: "Close tab", kind: "menu", defaultKey: "CmdOrCtrl+W" },
   { id: "mode-editor", label: "Editor only", kind: "menu", defaultKey: "Shift+CmdOrCtrl+7" },
   { id: "mode-split", label: "Editor & preview", kind: "menu", defaultKey: "Shift+CmdOrCtrl+8" },

@@ -5,6 +5,13 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.21] — 2026-12-03
+
+### Added
+- Copy Published Link (⌥⇧⌘C, also in the tab's right-click menu once the
+  document is published): copies the link of the page it was last published
+  to. On a document not published yet, the shortcut opens Publish.
+
 ## [0.21.20] — 2026-12-01
 
 ### Fixed
@@ -822,6 +829,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.21]: https://github.com/oztalha/open-md/releases/tag/v0.21.21
 [0.21.20]: https://github.com/oztalha/open-md/releases/tag/v0.21.20
 [0.21.19]: https://github.com/oztalha/open-md/releases/tag/v0.21.19
 [0.21.18]: https://github.com/oztalha/open-md/releases/tag/v0.21.18

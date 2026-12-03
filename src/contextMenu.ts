@@ -7,6 +7,7 @@ import { isPinned, removeRecent, togglePin } from "./recent";
 import { remoteUrl } from "./remote";
 import { parseOpenSpec } from "./remote";
 import { basename } from "./types";
+import { latestPublished } from "./publish";
 import { selectionClip, writeClip } from "./copy";
 
 /**
@@ -22,6 +23,7 @@ export async function showTileContextMenu(docId: string): Promise<void> {
   // Reload/Copy Path need a backing file (local path or remote SSH ref).
   const hasFile = !!(doc.path || doc.remote);
   state.selectTab(docId);
+  const published = latestPublished(doc);
 
   // Open spec for pinning: the same string Recents uses.
   const spec = doc.remote ? remoteUrl(doc.remote) : (doc.path ?? "");
@@ -50,6 +52,9 @@ export async function showTileContextMenu(docId: string): Promise<void> {
       ? [
           item("Reload", () => void useStore.getState().reloadDoc(docId), "reload"),
           item("Copy Path", () => void useStore.getState().copyDocPath(docId), "copy-path"),
+          ...(published
+            ? [item("Copy Published Link", () => void copyToClipboard(published.url), "copy-published")]
+            : []),
           MenuItem.new({
             text: isPinned(spec) ? "Unpin" : "Pin",
             action: () => togglePin(spec, basename(spec)),

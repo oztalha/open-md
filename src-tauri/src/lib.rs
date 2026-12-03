@@ -901,6 +901,11 @@ fn build_menu(app: &AppHandle) -> tauri::Result<()> {
                 .build(app)?,
         )
         .item(
+            &MenuItemBuilder::with_id("copy-published", "Copy Published Link")
+                .accelerator("Alt+Shift+CmdOrCtrl+C")
+                .build(app)?,
+        )
+        .item(
             &MenuItemBuilder::with_id("format", "Format Document")
                 .accelerator("Shift+Alt+F")
                 .build(app)?,

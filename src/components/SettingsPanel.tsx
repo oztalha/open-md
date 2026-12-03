@@ -253,7 +253,7 @@ export function SettingsPanel() {
               />
             </div>
             <p className="settings-note">
-              Copy Path (<code>⌘⌥C</code>) copies the bare path by default; turn this on to
+              Copy Path (<code>⇧⌘C</code>) copies the bare path by default; turn this on to
               prefix remote paths with <code>host:</code>.
             </p>
           </section>

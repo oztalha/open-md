@@ -4,7 +4,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { EditorView } from "@codemirror/view";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { allowAsset, confirmDiscardAll, frontendReady, quitApp } from "./ipc";
+import { allowAsset, confirmDiscardAll, copyToClipboard, frontendReady, quitApp } from "./ipc";
 import { applySettings, useSettings } from "./settings";
 import { clearRecents, initRecents } from "./recent";
 import { initAutoReload } from "./autoReload";
@@ -258,6 +258,13 @@ function handleMenu(id: string) {
     case "copy-path":
       void s.copyDocPath(s.activeId);
       break;
+    case "copy-published": {
+      // The link of the page this document was last published to.
+      const rec = latestPublished(s.docs[s.activeId]);
+      if (rec) void copyToClipboard(rec.url);
+      else s.setPublishOpen(true); // not published yet: offer to publish
+      break;
+    }
     case "paste-plain": {
       // ⌘V converts rich text to markdown (richPaste.ts); this pastes it plain.
       const view = getEditorView(s.activeId);
