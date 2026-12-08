@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { groupSkipped } from "./PublishProgress";
 import { useStore } from "../store";
 import {
   confirmUnpublish,
@@ -815,7 +816,7 @@ function Publish() {
         {status.kind === "done" && status.skipped.length > 0 && (
           <p className="publish-status rb-error">
             Couldn't publish (links to these stay as they were):{"\n"}
-            {status.skipped.join("\n")}
+            {groupSkipped(status.skipped)}
           </p>
         )}
 

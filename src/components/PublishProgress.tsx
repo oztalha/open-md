@@ -3,6 +3,22 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useStore } from "../store";
 import { CopyButton } from "./CopyButton";
 
+/**
+ * "file: why" lines, with files that failed for the same reason listed
+ * together, so one repeated error (a service outage, say) reads once.
+ */
+export function groupSkipped(lines: string[]): string {
+  const byReason = new Map<string, string[]>();
+  for (const line of lines) {
+    const i = line.indexOf(": ");
+    const [file, reason] = i > 0 ? [line.slice(0, i), line.slice(i + 2)] : ["", line];
+    byReason.set(reason, [...(byReason.get(reason) ?? []), file]);
+  }
+  return [...byReason]
+    .map(([reason, files]) => (files.filter(Boolean).length ? `${files.filter(Boolean).join(", ")}:\n  ${reason}` : reason))
+    .join("\n\n");
+}
+
 /** Corner indicator for a publish that goes on with the Publish dialog closed. */
 export function PublishProgress() {
   const dialogOpen = useStore((s) => s.publishOpen);
@@ -19,6 +35,19 @@ export function PublishProgress() {
     }, 8000);
     return () => clearTimeout(timer);
   }, [settled, dialogOpen, jobId]);
+
+  // Esc dismisses a finished (or failed) publish's panel.
+  const dismissable = !!st && st.kind !== "busy" && !dialogOpen;
+  useEffect(() => {
+    if (!dismissable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open], .settings-backdrop")) {
+        useStore.getState().setPublishJob(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dismissable]);
 
   if (dialogOpen || !job || !st) return null;
   const dismiss = () => useStore.getState().setPublishJob(null);
@@ -71,7 +100,7 @@ export function PublishProgress() {
       {st.kind === "done" && st.skipped.length > 0 && (
         <div className="publish-progress-sub rb-error">
           Couldn't publish (links to these stay as they were):{"\n"}
-          {st.skipped.join("\n")}
+          {groupSkipped(st.skipped)}
         </div>
       )}
       {st.kind === "done" && st.indexError && (

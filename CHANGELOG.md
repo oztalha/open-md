@@ -5,6 +5,15 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.23] — 2026-12-08
+
+### Fixed
+- A publish that failed for many linked documents made the corner panel
+  taller than the window, pushing its close button off-screen. The panel now
+  scrolls, keeps its first row (with ×) in view, closes with Esc, and lists
+  files that failed for the same reason together, so a repeated error reads
+  once.
+
 ## [0.21.22] — 2026-12-03
 
 ### Added
@@ -837,6 +846,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.23]: https://github.com/oztalha/open-md/releases/tag/v0.21.23
 [0.21.22]: https://github.com/oztalha/open-md/releases/tag/v0.21.22
 [0.21.21]: https://github.com/oztalha/open-md/releases/tag/v0.21.21
 [0.21.20]: https://github.com/oztalha/open-md/releases/tag/v0.21.20
