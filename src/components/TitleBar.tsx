@@ -10,6 +10,7 @@ import { insertTable } from "../editor/commands";
 import { showTileContextMenu } from "../contextMenu";
 import { latestPublished, publishErrorKey, publishedFor, resolveRealKey, verifyPublished } from "../publish";
 import { keyForDoc } from "../annotations";
+import { copyToClipboard } from "../ipc";
 
 const MODES: { mode: ViewMode; label: string }[] = [
   { mode: "editor", label: "Editor only" },
@@ -113,6 +114,36 @@ function Keycap({ show, label }: { show: boolean; label: string }) {
   return show && label ? <span className="btn-keycap">{label}</span> : null;
 }
 
+function CopyPathIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4.5 1.8h4.8l3 3v6.7c0 .4-.3.7-.7.7H4.5a.7.7 0 0 1-.7-.7V2.5c0-.4.3-.7.7-.7ZM9.2 1.8v3h3M2 5.5v8c0 .4.3.7.7.7h6.5"
+      />
+    </svg>
+  );
+}
+
+function CopyLinkIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6.8 9.2a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.7.7M9.2 6.8a2.8 2.8 0 0 0-4 0L3 9a2.8 2.8 0 0 0 4 4l.7-.7"
+      />
+    </svg>
+  );
+}
+
 function OpenLinkIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -150,8 +181,41 @@ function PublishButtons({ docId, modHeld, keyFor }: { docId: string; modHeld: bo
     ? Object.keys(records).map((t) => errors[publishErrorKey(docKey, t)]).find(Boolean)
     : undefined;
   const latest = latestPublished(doc, tick);
+  // Brief "Copied" in the tooltip after a copy button is clicked.
+  const [copied, setCopied] = useState<"path" | "link" | null>(null);
+  const flash = (what: "path" | "link") => {
+    setCopied(what);
+    setTimeout(() => setCopied((c) => (c === what ? null : c)), 1500);
+  };
+  const hasFile = !!(doc?.path || doc?.remote);
   return (
     <>
+      {hasFile && (
+        <button
+          className="titlebar-btn"
+          data-tip={copied === "path" ? "Path copied" : `Copy path · ${keyFor("copy-path")}`}
+          onClick={() => {
+            void useStore.getState().copyDocPath(docId);
+            flash("path");
+          }}
+        >
+          <CopyPathIcon />
+          <Keycap show={modHeld} label={keyFor("copy-path")} />
+        </button>
+      )}
+      {latest && (
+        <button
+          className="titlebar-btn"
+          data-tip={copied === "link" ? "Link copied" : `Copy published link · ${keyFor("copy-published")}`}
+          onClick={() => {
+            void copyToClipboard(latest.url);
+            flash("link");
+          }}
+        >
+          <CopyLinkIcon />
+          <Keycap show={modHeld} label={keyFor("copy-published")} />
+        </button>
+      )}
       {latest && (
         <button
           className="titlebar-btn"

@@ -58,7 +58,7 @@ export const KEYBINDS: KeybindDef[] = [
   { id: "export-html", label: "Export as HTML…", kind: "menu", defaultKey: "Shift+CmdOrCtrl+E" },
   { id: "reload", label: "Reload", kind: "menu", defaultKey: "CmdOrCtrl+R" },
   { id: "copy-path", label: "Copy path", kind: "menu", defaultKey: "Shift+CmdOrCtrl+C" },
-  { id: "copy-published", label: "Copy published link", kind: "menu", defaultKey: "Alt+Shift+CmdOrCtrl+C" },
+  { id: "copy-published", label: "Copy published link", kind: "menu", defaultKey: "Shift+CmdOrCtrl+A" },
   { id: "close-pane", label: "Close tab", kind: "menu", defaultKey: "CmdOrCtrl+W" },
   { id: "mode-editor", label: "Editor only", kind: "menu", defaultKey: "Shift+CmdOrCtrl+7" },
   { id: "mode-split", label: "Editor & preview", kind: "menu", defaultKey: "Shift+CmdOrCtrl+8" },

@@ -167,7 +167,7 @@ Details, the config format and the security model:
 | Reload | ⌘R |
 | Open published page | ⇧⌘L |
 | Copy path | ⇧⌘C |
-| Copy published link | ⌥⇧⌘C |
+| Copy published link | ⇧⌘A |
 | Publish… | ⇧⌘P |
 | Published documents… | ⌘P |
 | Export as HTML… | ⇧⌘E |
