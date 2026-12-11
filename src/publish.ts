@@ -543,6 +543,11 @@ export function linkExistingPage(doc: Doc, target: PublishTarget, link: string):
   return record;
 }
 
+/** Targets that can publish: an MCP target with only `import` steps can't. */
+export function publishableTargets(targets: PublishTarget[]): PublishTarget[] {
+  return targets.filter((t) => t.kind !== "mcp" || t.create.length > 0);
+}
+
 /** Targets that can fetch a page back as markdown (an `import` list). */
 export function importTargets(targets: PublishTarget[]): PublishTarget[] {
   return targets.filter((t) => (t.import?.length ?? 0) > 0);

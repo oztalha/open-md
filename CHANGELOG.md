@@ -5,6 +5,13 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.26] — 2026-12-11
+
+### Changed
+- A publish target with only `import` steps (no `create`) is left out of the
+  Publish dialog, so a site you can import from but not publish to doesn't
+  show up as a publish choice.
+
 ## [0.21.25] — 2026-12-11
 
 ### Fixed
@@ -863,6 +870,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.26]: https://github.com/oztalha/open-md/releases/tag/v0.21.26
 [0.21.25]: https://github.com/oztalha/open-md/releases/tag/v0.21.25
 [0.21.24]: https://github.com/oztalha/open-md/releases/tag/v0.21.24
 [0.21.23]: https://github.com/oztalha/open-md/releases/tag/v0.21.23

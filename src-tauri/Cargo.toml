@@ -1,6 +1,6 @@
 [package]
 name = "open-md"
-version = "0.21.25"
+version = "0.21.26"
 description = "A minimal, fast, native-feeling markdown editor/viewer for macOS."
 authors = ["Max Leiter"]
 license = "MIT"

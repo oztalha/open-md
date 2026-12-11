@@ -16,6 +16,7 @@ import {
   isListed,
   linkExistingPage,
   linkedDocs,
+  publishableTargets,
   publishErrorKey,
   publishedFor,
   resolveRealKey,
@@ -172,6 +173,7 @@ function Publish() {
 
   const load = () =>
     publishTargets()
+      .then(publishableTargets)
       .then((list) => {
         setTargets(list);
         setLoadError(null);
