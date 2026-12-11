@@ -471,7 +471,12 @@ async function runSteps(
         data = await publishStepCommand(target.id, update === true, index, vars, update === "import" ? "import" : undefined);
       } else {
         session ??= await mcpOpen(target.id);
-        const result = await mcpCall(session, step.tool, fill(step.args ?? {}, vars));
+        let result = await mcpCall(session, step.tool, fill(step.args ?? {}, vars));
+        // A server notice that answers one call with "retry your last action"
+        // (e.g. a deprecation notice shown once) is retried once.
+        if (result.isError && /retry your last action|426 Upgrade Required/i.test(resultText(result))) {
+          result = await mcpCall(session, step.tool, fill(step.args ?? {}, vars));
+        }
         if (result.isError) {
           throw new Error(`${target.label} (${step.tool}): ${resultText(result) || "failed"}`);
         }

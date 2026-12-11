@@ -5,6 +5,13 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.25] — 2026-12-11
+
+### Fixed
+- Publishing failed when a publish server answered a call with a one-time
+  notice asking to retry (e.g. "426 Upgrade Required … retry your last
+  action"). OpenMD now retries that call once.
+
 ## [0.21.24] — 2026-12-08
 
 ### Added
@@ -856,6 +863,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.25]: https://github.com/oztalha/open-md/releases/tag/v0.21.25
 [0.21.24]: https://github.com/oztalha/open-md/releases/tag/v0.21.24
 [0.21.23]: https://github.com/oztalha/open-md/releases/tag/v0.21.23
 [0.21.22]: https://github.com/oztalha/open-md/releases/tag/v0.21.22
