@@ -135,6 +135,33 @@ export async function resolveRealKey(doc: Doc | undefined): Promise<void> {
   if (realKey !== key) useStore.getState().bumpPublished();
 }
 
+/**
+ * A file was renamed (`from`/`to` are document keys: a path, or `host:path`):
+ * its publish records and log entries follow it, so Publish still updates
+ * the same pages.
+ */
+export function movePublished(from: string, to: string): void {
+  const records = loadRecords();
+  for (const [key, real] of realKeys) if (key === from || real === from) realKeys.delete(key);
+  if (records[from]) {
+    records[to] = { ...records[from], ...(records[to] ?? {}) };
+    delete records[from];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+  const raw = localStorage.getItem(LOG_KEY);
+  if (raw) {
+    const colon = to.indexOf(":/");
+    const path = colon > 0 && !to.startsWith("/") ? to.slice(colon + 1) : to;
+    try {
+      const log = (JSON.parse(raw) as PublishLogEntry[]).map((e) => (e.key === from ? { ...e, key: to, path } : e));
+      localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    } catch {
+      // a broken log is reseeded from the records on next read
+    }
+  }
+  useStore.getState().bumpPublished();
+}
+
 /** The most recently published link for a document, if any. */
 export function latestPublished(doc: Doc | undefined, version = 0): PublishRecord | undefined {
   return Object.values(publishedFor(doc, version)).sort((x, y) => y.at - x.at)[0];

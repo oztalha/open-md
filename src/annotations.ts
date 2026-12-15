@@ -85,6 +85,14 @@ export function removeAnnotation(key: string, id: string): void {
   emit();
 }
 
+/** A file was renamed: its highlights and notes follow it. */
+export function moveAnnotations(from: string, to: string): void {
+  if (!store[from]) return;
+  const { [from]: list, ...rest } = store;
+  store = { ...rest, [to]: [...(rest[to] ?? []), ...list] };
+  emit();
+}
+
 export function findAnnotation(key: string | null, id: string): Annotation | undefined {
   return annotationsForKey(key).find((a) => a.id === id);
 }

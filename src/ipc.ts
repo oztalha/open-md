@@ -73,6 +73,11 @@ export function githubResolveUrl(url: string): Promise<{ host: string; path: str
 }
 
 /** Create a remote folder and any missing parents (`mkdir -p`). */
+/** Rename a file or folder on this Mac (`host` null) or an ssh host; never overwrites. */
+export function renamePath(host: string | null, from: string, to: string): Promise<void> {
+  return invoke("rename_path", { host, from, to });
+}
+
 export function makeRemoteDir(host: string, path: string): Promise<void> {
   return invoke<void>("make_remote_dir", { host, path });
 }

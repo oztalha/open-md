@@ -442,6 +442,37 @@ async fn list_remote(host: String, path: String) -> Result<RemoteListing, String
     .map_err(|e| e.to_string())?
 }
 
+/// Rename (or move) a file or folder, on this Mac (`host` None) or a remote
+/// host. Never replaces something already at `to`.
+#[tauri::command]
+async fn rename_path(host: Option<String>, from: String, to: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        let Some(host) = host else {
+            if std::fs::symlink_metadata(&to).is_ok() {
+                return Err(format!("{to} already exists."));
+            }
+            return std::fs::rename(&from, &to).map_err(|e| format!("Could not rename {from}: {e}"));
+        };
+        if github::is_github(&host) {
+            return Err(github::READ_ONLY.into());
+        }
+        validate_host(&host)?;
+        let (f, t) = (shell_quote(&from), shell_quote(&to));
+        let script = format!("if [ -e {t} ] || [ -L {t} ]; then exit 3; fi; mv -- {f} {t}");
+        let output = ssh_run(&host, &script).map_err(|e| format!("Could not run ssh: {e}"))?;
+        if output.status.code() == Some(3) {
+            return Err(format!("{to} already exists."));
+        }
+        if !output.status.success() {
+            let err = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Could not rename {host}:{from}\n{}", err.trim()));
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Create a remote folder and any missing parents (`mkdir -p`), for saving into
 /// a folder that doesn't exist yet.
 #[tauri::command]
@@ -1178,6 +1209,7 @@ pub fn run() {
             search_files,
             real_path,
             make_remote_dir,
+            rename_path,
             allow_asset,
             path_exists,
             log_error,

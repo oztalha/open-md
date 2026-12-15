@@ -5,7 +5,7 @@ import { keybindFor, useSettings } from "./settings";
 import { copyToClipboard, downloadRemote, pickDownloadPath, showError } from "./ipc";
 import { getRecents, isPinned, removeRecent, togglePin } from "./recent";
 import { remoteUrl } from "./remote";
-import { parseOpenSpec } from "./remote";
+import { isGithubHost, parseOpenSpec } from "./remote";
 import { basename } from "./types";
 import { latestPublished } from "./publish";
 import { selectionClip, writeClip } from "./copy";
@@ -55,6 +55,10 @@ export async function showTileContextMenu(docId: string): Promise<void> {
           ...(published
             ? [item("Copy Published Link", () => void copyToClipboard(published.url), "copy-published")]
             : []),
+          // Not on GitHub: read-only there.
+          ...(doc.remote && isGithubHost(doc.remote.host)
+            ? []
+            : [item("Rename…", () => useStore.getState().setRenaming(docId))]),
           MenuItem.new({
             text: isPinned(spec) ? "Unpin" : "Pin",
             action: () => togglePin(spec, basename(spec)),

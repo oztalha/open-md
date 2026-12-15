@@ -98,6 +98,8 @@ interface AppState {
   aboutOpen: boolean;
   /** File → Import from Link… is open. */
   importOpen: boolean;
+  /** The document whose file is being renamed (Rename… dialog), if any. */
+  renaming: string | null;
   /** A link to start Import from Link with (e.g. pasted in Open Remote). */
   importLink: string | null;
   /** Whether the Publish dialog is showing. */
@@ -142,6 +144,7 @@ interface AppState {
   setRemoteBrowser(mode: "open" | "save" | null): void;
   setAboutOpen(open: boolean): void;
   setImportOpen(open: boolean, link?: string): void;
+  setRenaming(docId: string | null): void;
   setRemoteDrop(paths: string[] | null): void;
   setPublishOpen(open: boolean): void;
   setPublishedOpen(open: boolean): void;
@@ -248,6 +251,7 @@ export const useStore = create<AppState>()((set, get) => ({
   remoteBrowser: null,
   aboutOpen: false,
   importOpen: false,
+  renaming: null,
   importLink: null,
   remoteDrop: null,
   publishOpen: false,
@@ -374,6 +378,10 @@ export const useStore = create<AppState>()((set, get) => ({
 
   setAboutOpen(open) {
     if (get().aboutOpen !== open) set({ aboutOpen: open });
+  },
+
+  setRenaming(docId) {
+    set({ renaming: docId });
   },
 
   setImportOpen(open, link) {

@@ -5,6 +5,14 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.27] — 2026-12-15
+
+### Added
+- **Rename…** in a tab's right-click menu and in the Open Remote file list
+  (files and folders), on this Mac or an ssh host. It never replaces an
+  existing file. Open tabs, Recent / Pinned, highlights and publish links
+  follow the renamed file, so Publish still updates the same page.
+
 ## [0.21.26] — 2026-12-11
 
 ### Changed
@@ -870,6 +878,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.27]: https://github.com/oztalha/open-md/releases/tag/v0.21.27
 [0.21.26]: https://github.com/oztalha/open-md/releases/tag/v0.21.26
 [0.21.25]: https://github.com/oztalha/open-md/releases/tag/v0.21.25
 [0.21.24]: https://github.com/oztalha/open-md/releases/tag/v0.21.24

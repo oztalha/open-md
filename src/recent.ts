@@ -111,6 +111,14 @@ export function reorderPin(spec: string, toIndex: number): void {
   persist();
 }
 
+/** A file was renamed: its Recent / Pinned entry follows it, in place. */
+export function renameRecent(spec: string, to: string, label: string): void {
+  const move = (list: RecentEntry[]) => list.map((e) => (e.spec === spec ? { ...e, spec: to, label } : e));
+  entries = move(entries);
+  pins = move(pins);
+  persist();
+}
+
 /** Record a freshly opened/saved document; most recent first, de-duplicated. */
 export function addRecent(spec: string, label: string): void {
   // A pinned file stays in Pinned; only its label refreshes.

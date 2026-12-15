@@ -1,3 +1,4 @@
+import { renameFile } from "../rename";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { remoteBrowserStartAt, useStore } from "../store";
 import { useSettings } from "../settings";
@@ -271,7 +272,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
   }, [load, initial]);
 
   // "New File…" / "New Folder…": the name being typed for it.
-  const [naming, setNaming] = useState<{ kind: "file" | "folder"; draft: string } | null>(null);
+  const [naming, setNaming] = useState<{ kind: "file" | "folder" | "rename"; draft: string; from?: string } | null>(null);
   const namingRef = useRef(naming);
   namingRef.current = naming;
 
@@ -370,6 +371,9 @@ function Browser({ mode }: { mode: "open" | "save" }) {
         : [MenuItem.new({ text: "Open", action: () => openFile(host, path) })]),
       MenuItem.new({ text: "Download…", action: () => void download(path) }),
       MenuItem.new({ text: "Copy Path", action: () => void copyToClipboard(copyWithHost ? `${host}:${path}` : path) }),
+      ...(isGithubHost(host)
+        ? []
+        : [MenuItem.new({ text: "Rename…", action: () => setNaming({ kind: "rename", draft: basename(path), from: path }) })]),
       ...(create.length ? [PredefinedMenuItem.new({ item: "Separator" }), ...create] : []),
     ]);
     await (await Menu.new({ items })).popup();
@@ -382,8 +386,23 @@ function Browser({ mode }: { mode: "open" | "save" }) {
     await (await Menu.new({ items: await Promise.all(create) })).popup();
   };
 
+  // Rename the entry being renamed, then refresh the folder.
+  const renameNamed = async () => {
+    const dir = listing?.dir;
+    if (!naming?.from || !dir) return;
+    setError(null);
+    try {
+      await renameFile(host, naming.from, naming.draft.trim());
+      setNaming(null);
+      void load(host, dir);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   // Create the named file (empty, then open it to edit) or folder (then show it).
   const createNamed = async () => {
+    if (naming?.kind === "rename") return renameNamed();
     const dir = listing?.dir;
     const name = naming?.draft.trim().replace(/\/+$/, "");
     if (!naming || !dir || !name) return;
@@ -710,7 +729,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
 
         {naming && (
           <div className="rb-location">
-            <span className="rb-save-label">{naming.kind === "file" ? "New file" : "New folder"}</span>
+            <span className="rb-save-label">{naming.kind === "file" ? "New file" : naming.kind === "folder" ? "New folder" : "Rename to"}</span>
             <input
               className="remote-prompt-input rb-path"
               value={naming.draft}
@@ -720,7 +739,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
               autoFocus
               // Select the name without its extension, like Finder.
               onFocus={(event) => {
-                const dot = naming.kind === "file" ? event.currentTarget.value.lastIndexOf(".") : -1;
+                const dot = naming.kind !== "folder" ? event.currentTarget.value.lastIndexOf(".") : -1;
                 event.currentTarget.setSelectionRange(0, dot > 0 ? dot : event.currentTarget.value.length);
               }}
               onChange={(event) => setNaming({ ...naming, draft: event.target.value })}
@@ -732,7 +751,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
               }}
             />
             <button className="rb-github-btn" onClick={() => void createNamed()} disabled={!naming.draft.trim()}>
-              Create
+              {naming.kind === "rename" ? "Rename" : "Create"}
             </button>
             <button className="rb-github-btn" onClick={() => setNaming(null)}>
               Cancel
