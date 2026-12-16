@@ -19,6 +19,7 @@ import { restoreLinks } from "../docLinks";
 import { firstH1 } from "../pageIndex";
 import { keyForDoc } from "../annotations";
 import { basename } from "../types";
+import { importSourceWhenSaved, setImportSource } from "../importSource";
 
 const LINK_KEY = "importKeepLinked";
 const WHERE_KEY = "importSaveWhere";
@@ -114,12 +115,15 @@ function Import() {
         const markdown = restoreLinks(page.markdown, localLinksFor(doc, page.target.id));
         if (!(await replaceDocText(doc.id, markdown))) throw new Error(`Couldn't open ${fileLabel}.`);
         await placeImportedImages(doc, page.images);
+        setImportSource(sourceFile, { target: page.target.id, id: page.id, url: page.url, base: markdown });
         close();
         reportImages(page.imageErrors);
         return;
       }
       const docId = s.newDocWith(fileNameFor(page.markdown, page.id), page.markdown);
       if (keepLinked) linkWhenSaved(docId, page.target, page.url);
+      // Kept either way, for Update from Page.
+      importSourceWhenSaved(docId, { target: page.target.id, id: page.id, url: page.url, base: page.markdown });
       placeImagesWhenSaved(docId, page.images);
       close();
       reportImages(page.imageErrors);

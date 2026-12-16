@@ -11,6 +11,7 @@ import { TargetsEditor } from "./components/TargetsEditor";
 import { PublishedDialog } from "./components/PublishedDialog";
 import { ImportDialog } from "./components/ImportDialog";
 import { RenameDialog } from "./components/RenameDialog";
+import { UpdateDialog } from "./components/UpdateDialog";
 import { PublishProgress } from "./components/PublishProgress";
 import { AnnotationLayer } from "./components/AnnotationLayer";
 
@@ -53,6 +54,7 @@ export default function App() {
       <PublishedDialog />
       <ImportDialog />
       <RenameDialog />
+      <UpdateDialog />
       <PublishProgress />
       <AnnotationLayer />
     </div>

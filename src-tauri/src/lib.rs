@@ -827,6 +827,11 @@ fn build_menu(app: &AppHandle) -> tauri::Result<()> {
                 .build(app)?,
         )
         .item(
+            &MenuItemBuilder::with_id("update-from-page", "Update from Page…")
+                .accelerator("Shift+CmdOrCtrl+U")
+                .build(app)?,
+        )
+        .item(
             &SubmenuBuilder::with_id(app, "recent-menu", "Open Recent")
                 .item(
                     &MenuItemBuilder::with_id("recent-empty", "No Recent Files")

@@ -3739,3 +3739,70 @@ input[type="radio"]:disabled {
   overflow-y: auto;
   white-space: pre-wrap;
 }
+
+/* Update from Page: a git-style diff (this file → the page). */
+.update-dialog {
+  width: min(900px, calc(100vw - 48px));
+  max-height: calc(100vh - 80px);
+}
+.diff-view {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: calc(100vh - 260px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.diff-line {
+  display: grid;
+  grid-template-columns: 3.5em 3.5em 1.5em 1fr;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.diff-num {
+  color: var(--fg-faint);
+  text-align: right;
+  padding-right: 6px;
+  user-select: none;
+}
+.diff-sign {
+  text-align: center;
+  user-select: none;
+}
+.diff-add {
+  background: rgba(46, 160, 67, 0.18);
+}
+.diff-add .diff-sign {
+  color: #2ea043;
+}
+.diff-del {
+  background: rgba(248, 81, 73, 0.18);
+}
+.diff-del .diff-sign {
+  color: #f85149;
+}
+.diff-gap {
+  color: var(--fg-muted);
+  background: rgba(56, 139, 253, 0.1);
+  padding: 2px 0;
+}
+.diff-gap .diff-num,
+.diff-gap .diff-sign {
+  display: none;
+}
+.diff-gap .diff-text {
+  grid-column: 1 / -1;
+  padding-left: 1em;
+}
+.diff-added {
+  color: #2ea043;
+  font-weight: 600;
+}
+.diff-removed {
+  color: #f85149;
+  font-weight: 600;
+}

@@ -5,6 +5,21 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.30] — 2026-12-16
+
+### Added
+- **Update from Page…** (⇧⌘U, the tab menu, and a title-bar button on files
+  that came from a page): fetches the page again and shows a git-style diff
+  of what it would change in the file, in red and green. **Replace with
+  page** takes the page's text; **Merge** (when the file was edited since)
+  brings in the page's changes and keeps yours, marking lines both sides
+  changed. Nothing is published, and the result is an unsaved change.
+- For a file with no known page, Update from Page asks for the link once.
+
+### Fixed
+- Import from Link forgot which page a file came from when *Publish updates
+  this page* was off. It's now kept either way.
+
 ## [0.21.29] — 2026-12-16
 
 ### Fixed
@@ -892,6 +907,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.30]: https://github.com/oztalha/open-md/releases/tag/v0.21.30
 [0.21.29]: https://github.com/oztalha/open-md/releases/tag/v0.21.29
 [0.21.28]: https://github.com/oztalha/open-md/releases/tag/v0.21.28
 [0.21.27]: https://github.com/oztalha/open-md/releases/tag/v0.21.27

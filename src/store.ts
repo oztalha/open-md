@@ -100,6 +100,8 @@ interface AppState {
   importOpen: boolean;
   /** The document whose file is being renamed (Rename… dialog), if any. */
   renaming: string | null;
+  /** The document Update from Page is open for, if any. */
+  updateFrom: string | null;
   /** A link to start Import from Link with (e.g. pasted in Open Remote). */
   importLink: string | null;
   /** Whether the Publish dialog is showing. */
@@ -145,6 +147,7 @@ interface AppState {
   setAboutOpen(open: boolean): void;
   setImportOpen(open: boolean, link?: string): void;
   setRenaming(docId: string | null): void;
+  setUpdateFrom(docId: string | null): void;
   setRemoteDrop(paths: string[] | null): void;
   setPublishOpen(open: boolean): void;
   setPublishedOpen(open: boolean): void;
@@ -252,6 +255,7 @@ export const useStore = create<AppState>()((set, get) => ({
   aboutOpen: false,
   importOpen: false,
   renaming: null,
+  updateFrom: null,
   importLink: null,
   remoteDrop: null,
   publishOpen: false,
@@ -382,6 +386,10 @@ export const useStore = create<AppState>()((set, get) => ({
 
   setRenaming(docId) {
     set({ renaming: docId });
+  },
+
+  setUpdateFrom(docId) {
+    set({ updateFrom: docId });
   },
 
   setImportOpen(open, link) {

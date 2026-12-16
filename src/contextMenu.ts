@@ -55,6 +55,9 @@ export async function showTileContextMenu(docId: string): Promise<void> {
           ...(published
             ? [item("Copy Published Link", () => void copyToClipboard(published.url), "copy-published")]
             : []),
+          ...(hasFile
+            ? [item("Update from Page…", () => useStore.getState().setUpdateFrom(docId), "update-from-page")]
+            : []),
           // Not on GitHub: read-only there.
           ...(doc.remote && isGithubHost(doc.remote.host)
             ? []

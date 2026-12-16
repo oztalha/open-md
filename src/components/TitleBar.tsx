@@ -8,9 +8,18 @@ import type { ViewMode } from "../types";
 import { getEditorView } from "../editor/registry";
 import { insertTable } from "../editor/commands";
 import { showTileContextMenu } from "../contextMenu";
-import { latestPublished, publishErrorKey, publishedFor, resolveRealKey, verifyPublished } from "../publish";
+import {
+  importTargets,
+  latestPublished,
+  publishErrorKey,
+  publishedFor,
+  resolveRealKey,
+  verifyPublished,
+} from "../publish";
+import { updateSourceFor } from "../updateFromPage";
+import type { PublishTarget } from "../ipc";
 import { keyForDoc } from "../annotations";
-import { copyToClipboard } from "../ipc";
+import { copyToClipboard, publishTargets } from "../ipc";
 
 const MODES: { mode: ViewMode; label: string }[] = [
   { mode: "editor", label: "Editor only" },
@@ -144,6 +153,21 @@ function CopyLinkIcon() {
   );
 }
 
+function UpdateFromPageIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3M8 5v4.5M6 7.5 8 9.5l2-2"
+      />
+    </svg>
+  );
+}
+
 function OpenLinkIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -188,8 +212,29 @@ function PublishButtons({ docId, modHeld, keyFor }: { docId: string; modHeld: bo
     setTimeout(() => setCopied((c) => (c === what ? null : c)), 1500);
   };
   const hasFile = !!(doc?.path || doc?.remote);
+  // Targets that can read a page back, for Update from Page (reloaded after the targets editor).
+  const [readable, setReadable] = useState<PublishTarget[]>([]);
+  const editingTargets = useStore((s) => s.targetsEditorOpen);
+  useEffect(() => {
+    if (!editingTargets)
+      publishTargets()
+        .then((all) => setReadable(importTargets(all)))
+        .catch(() => setReadable([]));
+  }, [editingTargets]);
+  // Files from a page show it; any saved file can be pointed at one (the dialog asks).
+  const source = updateSourceFor(doc, readable, tick);
   return (
     <>
+      {source && hasFile && (
+        <button
+          className="titlebar-btn"
+          data-tip={`Update from page · ${keyFor("update-from-page")}`}
+          onClick={() => useStore.getState().setUpdateFrom(docId)}
+        >
+          <UpdateFromPageIcon />
+          <Keycap show={modHeld} label={keyFor("update-from-page")} />
+        </button>
+      )}
       {hasFile && (
         <button
           className="titlebar-btn"

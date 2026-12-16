@@ -170,6 +170,10 @@ function handleMenu(id: string) {
     case "import-link":
       s.setImportOpen(true);
       break;
+    case "update-from-page":
+      // The dialog says so when the file has no page to update from.
+      if (s.docs[s.activeId]) s.setUpdateFrom(s.activeId);
+      break;
     case "save-remote":
       s.setRemoteBrowser("save");
       break;

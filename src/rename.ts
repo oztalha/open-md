@@ -3,6 +3,7 @@ import { renamePath } from "./ipc";
 import { getPins, getRecents, renameRecent } from "./recent";
 import { moveAnnotations } from "./annotations";
 import { movePublished } from "./publish";
+import { moveImportSource } from "./importSource";
 import { parseOpenSpec, remoteUrl } from "./remote";
 import { basename } from "./types";
 
@@ -58,9 +59,11 @@ export async function renameFile(host: string | null, from: string, name: string
     renameRecent(e.spec, specOf(host, next), label);
     moveAnnotations(keyOf(host, p), keyOf(host, next));
     movePublished(keyOf(host, p), keyOf(host, next));
+    moveImportSource(keyOf(host, p), keyOf(host, next));
   }
   // Highlights / records of the item itself, if it wasn't in Recent.
   moveAnnotations(keyOf(host, from), keyOf(host, to));
   movePublished(keyOf(host, from), keyOf(host, to));
+  moveImportSource(keyOf(host, from), keyOf(host, to));
   return to;
 }
