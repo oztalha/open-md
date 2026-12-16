@@ -30,6 +30,10 @@ test("an existing page's id comes from its link", () => {
   expect(idFromLink("https://other.example.org/doc/Xk3pQ9rT2mLa", notes)).toBeNull();
   expect(idFromLink("https://gist.github.com/someone/0a1b2c3d4e5f", { kind: "gist" })).toBe("0a1b2c3d4e5f");
   expect(idFromLink("https://x.dev/a", { kind: "mcp" })).toBeNull();
+  // Other link shapes for the same page ("links").
+  const withReview = { ...notes, links: ["https://notes.example.com/review/{id}"] };
+  expect(idFromLink("https://notes.example.com/review/Xk3pQ9rT2mLa/Weekly", withReview)).toBe("Xk3pQ9rT2mLa");
+  expect(idFromLink("https://notes.example.com/review/Xk3pQ9rT2mLa", notes)).toBeNull();
 });
 
 test("protected-page links: github.io or the account's custom domain", () => {

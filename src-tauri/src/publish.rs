@@ -74,6 +74,10 @@ pub struct Target {
     import_steps: Vec<Step>,
     #[serde(default, rename = "urlTemplate", skip_serializing_if = "Option::is_none")]
     url_template: Option<String>,
+    /// Other link shapes for the same page (e.g. a review link), matched by
+    /// Import from Link and ⇧⌘O like `urlTemplate`; `{id}` marks the id.
+    #[serde(default, rename = "links", skip_serializing_if = "Vec::is_empty")]
+    link_templates: Vec<String>,
     #[serde(default)]
     public: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -137,6 +141,7 @@ fn builtin(id: &str, label: &str, kind: &str) -> Target {
         update: vec![],
         import_steps: vec![],
         url_template: None,
+        link_templates: vec![],
         public: false,
         format: None,
         images: None,

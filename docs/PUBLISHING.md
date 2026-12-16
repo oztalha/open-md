@@ -159,6 +159,9 @@ Each target has an `id` (used to remember where a document was published), a
   identifies the published document, and `url` is the link.
 - `urlTemplate` builds the link from saved values (e.g. `{id}`) when the reply
   doesn't include one. The link from the first publish is kept on updates.
+- `links` lists other link shapes for the same page, e.g.
+  `["https://notes.example.com/review/{id}"]`, so Import from Link and ⇧⌘O
+  recognize them too. Links built by the app still use `urlTemplate`.
 - A step can be `{ "command": "..." }` instead of a tool call, for things the
   server has no tool for (e.g. turning on link sharing after `create`). It runs
   with `sh -c`, with every value so far in the environment as `MDV_<NAME>`

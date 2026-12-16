@@ -236,6 +236,8 @@ export interface PublishTarget {
   create: PublishStep[];
   update: PublishStep[];
   urlTemplate?: string;
+  /** Other link shapes for the same page, with `{id}` (e.g. a review link). */
+  links?: string[];
   public?: boolean;
   format?: "markdown" | "html";
   /** The target has an `images` command that uploads a document's images. */

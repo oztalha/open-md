@@ -45,7 +45,7 @@ export function protectedPageId(link: string): string | null {
  */
 export function idFromLink(
   link: string,
-  target: { kind: string; urlTemplate?: string },
+  target: { kind: string; urlTemplate?: string; links?: string[] },
 ): string | null {
   const url = link.trim();
   if (target.kind === "pages") return protectedPageId(url);
@@ -53,8 +53,16 @@ export function idFromLink(
     return /^https:\/\/gist\.github\.com\/(?:[\w-]+\/)?([0-9a-f]{6,})\b/i.exec(url)?.[1] ?? null;
   }
   if (target.kind === "command") return /^https?:\/\/\S+$/.test(url) ? url : null;
-  const template = target.urlTemplate;
-  if (!template?.includes("{id}")) return null;
+  for (const template of [target.urlTemplate, ...(target.links ?? [])]) {
+    const id = template ? idFromTemplate(url, template) : null;
+    if (id) return id;
+  }
+  return null;
+}
+
+/** The `{id}` in `url` if it has the shape of `template` (other `{x}` match any segment). */
+function idFromTemplate(url: string, template: string): string | null {
+  if (!template.includes("{id}")) return null;
   const pattern = template
     .split(/(\{\w+\})/)
     .map((part) =>
