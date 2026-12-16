@@ -5,6 +5,13 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.29] — 2026-12-16
+
+### Fixed
+- An imported page saved on a remote host showed "Image not found" for its
+  images: the preview looked before they were copied next to the file. It
+  now loads them once they're there.
+
 ## [0.21.28] — 2026-12-16
 
 ### Added
@@ -885,6 +892,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.29]: https://github.com/oztalha/open-md/releases/tag/v0.21.29
 [0.21.28]: https://github.com/oztalha/open-md/releases/tag/v0.21.28
 [0.21.27]: https://github.com/oztalha/open-md/releases/tag/v0.21.27
 [0.21.26]: https://github.com/oztalha/open-md/releases/tag/v0.21.26

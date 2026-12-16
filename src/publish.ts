@@ -1,3 +1,4 @@
+import { retryMissingImages } from "./remoteImages";
 import type { Doc } from "./types";
 import { basename, displayTitle } from "./types";
 import { keyForDoc } from "./annotations";
@@ -737,8 +738,13 @@ export async function placeImportedImages(doc: Doc, images: ImportedPage["images
   if (doc.remote) {
     await makeRemoteDir(doc.remote.host, dir);
     await uploadRemote(doc.remote.host, images.map((i) => i.file), dir);
+    retryMissingImages(doc.remote.host);
   } else {
     for (const i of images) await publishPlaceImage(i.file, dir);
+    // The preview may have tried them before they were there: load again.
+    for (const img of document.querySelectorAll<HTMLImageElement>(".preview img")) {
+      if (img.complete && img.naturalWidth === 0 && img.src) img.src = img.src;
+    }
   }
 }
 

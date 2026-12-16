@@ -21,6 +21,28 @@ const MIME: Record<string, string> = {
 };
 
 const cache = new Map<string, Promise<string>>();
+// "Image not found" notes shown, with the <img> each one stands in for.
+const missing = new WeakMap<HTMLElement, HTMLImageElement>();
+
+/**
+ * Try the images shown as missing on `host` again, e.g. once an imported
+ * page's images were copied next to it (the preview may have looked first).
+ */
+export function retryMissingImages(host: string): void {
+  for (const note of document.querySelectorAll<HTMLElement>(".img-missing")) {
+    const img = missing.get(note);
+    const path = note.dataset.path;
+    if (!img || !path || note.dataset.host !== host) continue;
+    fetchImage(host, path).then(
+      (url) => {
+        if (!note.isConnected) return;
+        img.src = url;
+        note.replaceWith(img);
+      },
+      () => {},
+    );
+  }
+}
 
 /** Resolve `src` against the document's folder, collapsing `.` and `..`. */
 function resolve(dir: string, src: string): string {
@@ -76,7 +98,12 @@ export function loadRemoteImages(root: ParentNode, remote: RemoteRef): void {
         note.className = "img-missing";
         note.textContent = `Image not found: ${remote.host}:${path}`;
         note.title = String(err);
-        if (img.isConnected && img.dataset.remoteSrc === src) img.replaceWith(note);
+        note.dataset.host = remote.host;
+        note.dataset.path = path;
+        if (img.isConnected && img.dataset.remoteSrc === src) {
+          missing.set(note, img);
+          img.replaceWith(note);
+        }
       },
     );
   }
