@@ -14,6 +14,13 @@ function docStats(content: string): string {
   return `${n(words)} ${words === 1 ? "word" : "words"} · ${n(content.length)} chars`;
 }
 
+/** The folder a document's file is in (its name only), or "" when unsaved. */
+function folderOf(path: string | null | undefined): string {
+  if (!path) return "";
+  const parts = path.split("/").filter(Boolean);
+  return parts.length > 1 ? parts[parts.length - 2] : "/";
+}
+
 /**
  * Browser-style tab strip: every open document, in tab order. Clicking a tab
  * activates it; the ✕ closes it; dragging a tab left/right reorders it. While
@@ -74,7 +81,13 @@ export function TabBar() {
               )}
               <span className="tab-label">
                 <span className="tab-name">{displayTitle(doc)}</span>
-                {active && !doc.image && <span className="tab-meta">{docStats(doc.content)}</span>}
+                {(() => {
+                  // Every tab says which folder its file is in; the active one adds counts.
+                  const folder = folderOf(doc.remote?.path ?? doc.path);
+                  const stats = active && !doc.image ? docStats(doc.content) : "";
+                  const meta = [folder && `${folder}/`, stats].filter(Boolean).join(" · ");
+                  return meta ? <span className="tab-meta">{meta}</span> : null;
+                })()}
               </span>
               {isDirty(doc) && <span className="dirty-dot" aria-label="Unsaved changes" />}
               <button

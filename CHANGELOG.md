@@ -5,6 +5,13 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.31] — 2026-12-18
+
+### Changed
+- Every tab shows the folder its file is in under the name (the active tab
+  adds its word and character counts), so files with the same name are told
+  apart.
+
 ## [0.21.30] — 2026-12-16
 
 ### Added
@@ -907,6 +914,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.31]: https://github.com/oztalha/open-md/releases/tag/v0.21.31
 [0.21.30]: https://github.com/oztalha/open-md/releases/tag/v0.21.30
 [0.21.29]: https://github.com/oztalha/open-md/releases/tag/v0.21.29
 [0.21.28]: https://github.com/oztalha/open-md/releases/tag/v0.21.28
