@@ -1,3 +1,4 @@
+import { uploadWithImages } from "../transfer";
 import { renameFile } from "../rename";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { remoteBrowserStartAt, useStore } from "../store";
@@ -137,7 +138,7 @@ export function RemoteBrowser() {
   return mode ? <Browser mode={mode} /> : null;
 }
 
-function Browser({ mode }: { mode: "open" | "save" }) {
+function Browser({ mode }: { mode: "open" | "save" | "upload" }) {
   const close = () => useStore.getState().setRemoteBrowser(null);
 
   // Starting point: saving a doc that already lives remotely starts next to it;
@@ -149,6 +150,12 @@ function Browser({ mode }: { mode: "open" | "save" }) {
     // Opened for a GitHub folder link.
     const start = remoteBrowserStartAt();
     if (start) return { host: start.host, dir: start.path, name: "" };
+    // Upload…: the last host and folder used, with the file's own name.
+    const source = s.uploadSource;
+    if (mode === "upload" && source) {
+      const host = localStorage.getItem(HOST_KEY) || defaultHost || "";
+      return { host, dir: (host && localStorage.getItem(dirKey(host))) || "~", name: basename(source) };
+    }
     // Start next to the active remote document (open or save), like most
     // apps' Open dialogs; otherwise the last host/folder used.
     if (doc?.remote) {
@@ -488,6 +495,31 @@ function Browser({ mode }: { mode: "open" | "save" }) {
     const exists = listing?.entries.some((e) => !e.isDir && e.name === name);
     if (exists && !(await confirmOverwrite(name))) return;
     const s = useStore.getState();
+    if (mode === "upload") {
+      const source = s.uploadSource;
+      if (!source) return;
+      setUpload(`Uploading ${basename(source)} to ${host}…`);
+      try {
+        const h = host;
+        const done = await uploadWithImages(source, h, target);
+        close();
+        const images = done.images ? ` with ${done.images} image${done.images === 1 ? "" : "s"}` : "";
+        s.setNotice({
+          text: `Uploaded to ${h}:${target}${images}`,
+          detail: done.missing.length
+            ? `${done.missing.length} image${done.missing.length === 1 ? "" : "s"} not copied:\n${done.missing.slice(0, 3).join("\n")}`
+            : undefined,
+          actions: [
+            { label: "Open", run: () => void useStore.getState().openRemote(h, target) },
+            { label: "Copy path", run: () => void copyToClipboard(`${h}:${target}`) },
+          ],
+        });
+      } catch (err) {
+        setUpload(null);
+        setError(String(err));
+      }
+      return;
+    }
     if (await s.saveToRemote(s.activeId, host, target)) close();
   };
 
@@ -610,7 +642,11 @@ function Browser({ mode }: { mode: "open" | "save" }) {
       <div className="remote-prompt remote-browser" onClick={(event) => event.stopPropagation()}>
         <div className="rb-header">
           <span className="remote-prompt-label">
-            {mode === "open" ? "Open remote file" : "Save to remote"}
+            {mode === "open"
+              ? "Open remote file"
+              : mode === "upload"
+                ? `Upload ${basename(useStore.getState().uploadSource ?? "")} to remote`
+                : "Save to remote"}
           </span>
           <span className="rb-header-tools">
             <label className="rb-hidden-toggle">
@@ -774,7 +810,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
             <div className="rb-status">
               <p className="rb-missing">
                 {host}:{missing} doesn't exist yet.
-                {mode === "save" ? " Save will create it." : ""}
+                {mode !== "open" ? ` ${mode === "upload" ? "Upload" : "Save"} will create it.` : ""}
               </p>
               <button className="rb-create" onClick={() => void createFolder()}>
                 Create Folder
@@ -821,7 +857,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
                 const doc = DOC_RE.test(entry.name);
                 const selected =
                   !entry.isDir &&
-                  (mode === "save"
+                  (mode !== "open"
                     ? entry.name === fileName
                     : !!initial.name && listing.dir === startDir.current && entry.name === initial.name);
                 return (
@@ -849,7 +885,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
                       else setFileName(entry.name);
                     }}
                     onDoubleClick={() => {
-                      if (!entry.isDir && mode === "save") void save(entry.name);
+                      if (!entry.isDir && mode !== "open") void save(entry.name);
                     }}
                   >
                     {entry.isDir ? <FolderIcon /> : <FileIcon />}
@@ -869,7 +905,7 @@ function Browser({ mode }: { mode: "open" | "save" }) {
           {loading && listing && <div className="rb-loading" />}
         </div>
 
-        {mode === "save" && (
+        {mode !== "open" && (
           <div className="rb-save">
             <span className="rb-save-label">Name</span>
             <input
@@ -907,13 +943,13 @@ function Browser({ mode }: { mode: "open" | "save" }) {
               Open all {markdownHere.length} .md file{markdownHere.length === 1 ? "" : "s"}
             </button>
           )}
-          {mode === "save" && (
+          {mode !== "open" && (
             <button
               className="remote-prompt-open"
               onClick={() => void save()}
               disabled={!(listing || missing) || !fileName.trim()}
             >
-              Save
+              {mode === "upload" ? "Upload" : "Save"}
             </button>
           )}
         </div>

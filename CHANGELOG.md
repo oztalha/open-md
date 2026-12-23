@@ -5,6 +5,20 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.34] — 2026-12-23
+
+### Added
+- **Upload…** in the right-click menu of tabs and Recent entries for files on
+  this Mac: pick a folder and name on an ssh host (last used is the default)
+  and the file is copied there, with the images it shows by relative path.
+  It asks before replacing a file, saves unsaved edits first (asked), and a
+  notice offers to open the copy or copy its path.
+- **Download…** on Recent entries for remote files.
+
+### Changed
+- Download… also brings the images the document shows by relative path, and
+  a notice offers to open the copy or show it in Finder.
+
 ## [0.21.33] — 2026-12-22
 
 ### Added
@@ -929,6 +943,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.34]: https://github.com/oztalha/open-md/releases/tag/v0.21.34
 [0.21.33]: https://github.com/oztalha/open-md/releases/tag/v0.21.33
 [0.21.32]: https://github.com/oztalha/open-md/releases/tag/v0.21.32
 [0.21.31]: https://github.com/oztalha/open-md/releases/tag/v0.21.31

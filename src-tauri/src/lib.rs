@@ -523,6 +523,44 @@ async fn upload_remote(host: String, local_paths: Vec<String>, dir: String) -> R
     .map_err(|e| e.to_string())?
 }
 
+/// Copy one local file to an exact remote path (Upload…), making the remote
+/// folder first. `scp`, so binary files (images) are fine.
+#[tauri::command]
+async fn upload_file(host: String, local_path: String, remote_path: String) -> Result<(), String> {
+    if github::is_github(&host) {
+        return Err(github::READ_ONLY.into());
+    }
+    validate_host(&host)?;
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        if let Some((dir, _)) = remote_path.rsplit_once('/') {
+            if !dir.is_empty() {
+                let output = ssh_run(&host, &format!("mkdir -p -- {}", shell_quote(dir)))
+                    .map_err(|e| format!("Could not run ssh: {e}"))?;
+                if !output.status.success() {
+                    let err = String::from_utf8_lossy(&output.stderr);
+                    return Err(format!("Could not create {host}:{dir}\n{}", err.trim()));
+                }
+            }
+        }
+        let target = format!("{host}:{remote_path}");
+        let output = std::process::Command::new("/usr/bin/scp")
+            .args(["-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-q"])
+            .args(mux_opts())
+            .arg("--")
+            .arg(&local_path)
+            .arg(&target)
+            .output()
+            .map_err(|e| format!("Could not run scp: {e}"))?;
+        if !output.status.success() {
+            let err = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Could not copy to {target}\n{}", err.trim()));
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Copy a remote file or folder to a local path the user picked in a save
 /// dialog (so macOS grants access without a privacy prompt). `scp -r`.
 #[tauri::command]
@@ -532,6 +570,10 @@ async fn download_remote(host: String, remote_path: String, local_path: String) 
     }
     validate_host(&host)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        // Images next to a downloaded document go in folders that may not exist yet.
+        if let Some(parent) = std::path::Path::new(&local_path).parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
         let source = format!("{host}:{remote_path}");
         let output = std::process::Command::new("/usr/bin/scp")
             .args(["-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-r", "-q"])
@@ -1215,6 +1257,7 @@ pub fn run() {
             real_path,
             make_remote_dir,
             rename_path,
+            upload_file,
             allow_asset,
             path_exists,
             log_error,

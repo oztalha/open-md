@@ -78,6 +78,11 @@ export function renamePath(host: string | null, from: string, to: string): Promi
   return invoke("rename_path", { host, from, to });
 }
 
+/** Copy one local file to `remotePath` on `host` (its folder is made if missing). */
+export function uploadFile(host: string, localPath: string, remotePath: string): Promise<void> {
+  return invoke("upload_file", { host, localPath, remotePath });
+}
+
 export function makeRemoteDir(host: string, path: string): Promise<void> {
   return invoke<void>("make_remote_dir", { host, path });
 }

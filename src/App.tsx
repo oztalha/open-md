@@ -12,6 +12,7 @@ import { PublishedDialog } from "./components/PublishedDialog";
 import { ImportDialog } from "./components/ImportDialog";
 import { RenameDialog } from "./components/RenameDialog";
 import { UpdateDialog } from "./components/UpdateDialog";
+import { NoticeToast } from "./components/NoticeToast";
 import { PublishProgress } from "./components/PublishProgress";
 import { AnnotationLayer } from "./components/AnnotationLayer";
 
@@ -55,6 +56,7 @@ export default function App() {
       <ImportDialog />
       <RenameDialog />
       <UpdateDialog />
+      <NoticeToast />
       <PublishProgress />
       <AnnotationLayer />
     </div>

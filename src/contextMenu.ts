@@ -2,7 +2,9 @@ import { Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { browseRemoteAt, useStore } from "./store";
 import { keybindFor, useSettings } from "./settings";
-import { copyToClipboard, downloadRemote, pickDownloadPath, showError } from "./ipc";
+import { askToSave, copyToClipboard, pickDownloadPath, showError } from "./ipc";
+import { downloadWithImages } from "./transfer";
+import { isDirty } from "./types";
 import { getRecents, isPinned, removeRecent, togglePin } from "./recent";
 import { remoteUrl } from "./remote";
 import { isGithubHost, parseOpenSpec } from "./remote";
@@ -70,7 +72,12 @@ export async function showTileContextMenu(docId: string): Promise<void> {
       : []),
     // No leading separator on an untitled doc (the menu is then just Close Tab).
     ...(hasFile ? [separator()] : []),
-    ...(path ? [item("Reveal in Finder", () => void revealItemInDir(path))] : []),
+    ...(path
+      ? [
+          item("Reveal in Finder", () => void revealItemInDir(path)),
+          item("Upload…", () => void uploadDoc(docId)),
+        ]
+      : []),
     ...(doc.remote
       ? [
           // The remote twin of Reveal in Finder: the browser opens at the
@@ -92,16 +99,42 @@ export async function showTileContextMenu(docId: string): Promise<void> {
  */
 async function downloadDoc(docId: string): Promise<void> {
   const doc = useStore.getState().docs[docId];
-  if (!doc?.remote) return;
-  const name = doc.remote.path.split("/").pop() || "download.md";
+  if (doc?.remote) await downloadFile(doc.remote.host, doc.remote.path);
+}
+
+/** Download… a remote file (and the images it shows) to a place picked on this Mac. */
+async function downloadFile(host: string, remotePath: string): Promise<void> {
+  const name = remotePath.split("/").pop() || "download.md";
   const local = await pickDownloadPath(name);
   if (!local) return;
   try {
-    await downloadRemote(doc.remote.host, doc.remote.path, local);
-    void revealItemInDir(local);
+    const done = await downloadWithImages(host, remotePath, local);
+    const images = done.images ? ` with ${done.images} image${done.images === 1 ? "" : "s"}` : "";
+    useStore.getState().setNotice({
+      text: `Downloaded to ${local}${images}`,
+      detail: done.missing.length
+        ? `${done.missing.length} image${done.missing.length === 1 ? "" : "s"} not copied:\n${done.missing.slice(0, 3).join("\n")}`
+        : undefined,
+      actions: [
+        { label: "Open", run: () => void useStore.getState().openPaths([local]) },
+        { label: "Reveal in Finder", run: () => void revealItemInDir(local) },
+      ],
+    });
   } catch (err) {
     await showError(String(err));
   }
+}
+
+/** Upload… a document's file on this Mac: unsaved edits are saved first (asked). */
+async function uploadDoc(docId: string): Promise<void> {
+  const s = useStore.getState();
+  const doc = s.docs[docId];
+  if (!doc?.path) return;
+  if (isDirty(doc)) {
+    if (!(await askToSave(doc.title))) return;
+    if (!(await s.saveDoc(docId))) return;
+  }
+  s.startUpload(doc.path);
 }
 
 /** Right-click on a Recent entry in the sidebar. */
@@ -142,9 +175,17 @@ export async function showRecentContextMenu(spec: string): Promise<void> {
     ...(published ? [item("Copy Published Link", () => void copyToClipboard(published.url), "copy-published")] : []),
     item(pinned ? "Unpin" : "Pin", () => togglePin(spec, label)),
     PredefinedMenuItem.new({ item: "Separator" }),
-    parsed.kind === "remote"
-      ? item("Show in File Browser", () => browseRemoteAt(parsed.ref.host, dirOf(parsed.ref.path)))
-      : item("Reveal in Finder", () => void revealItemInDir(parsed.path)),
+    ...(parsed.kind === "remote"
+      ? [
+          item("Show in File Browser", () => browseRemoteAt(parsed.ref.host, dirOf(parsed.ref.path))),
+          ...(isGithubHost(parsed.ref.host)
+            ? []
+            : [item("Download…", () => void downloadFile(parsed.ref.host, parsed.ref.path))]),
+        ]
+      : [
+          item("Reveal in Finder", () => void revealItemInDir(parsed.path)),
+          item("Upload…", () => useStore.getState().startUpload(parsed.path)),
+        ]),
     ...(inRecents
       ? [
           PredefinedMenuItem.new({ item: "Separator" }),

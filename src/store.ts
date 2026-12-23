@@ -30,6 +30,12 @@ import { buildExportHtml } from "./export";
 import { resolveLink } from "./docLinks";
 import type { RemoteRef } from "./types";
 
+export interface Notice {
+  text: string;
+  detail?: string;
+  actions?: { label: string; run: () => void }[];
+}
+
 /** Where the next Open Remote browser starts, when set (a GitHub folder link). */
 let remoteBrowserStart: RemoteRef | null = null;
 
@@ -91,7 +97,11 @@ interface AppState {
   /** Image currently shown in the lightbox, if any. */
   lightboxSrc: string | null;
   /** Remote file browser: which flow it's showing, or null when closed. */
-  remoteBrowser: "open" | "save" | null;
+  remoteBrowser: "open" | "save" | "upload" | null;
+  /** Upload…: the file on this Mac being copied to a remote host. */
+  uploadSource: string | null;
+  /** A short message in the corner (e.g. "Uploaded to …"), with buttons. */
+  notice: Notice | null;
   /** Files dropped while the remote browser is open, waiting to be uploaded. */
   remoteDrop: string[] | null;
   /** Whether the About window is showing. */
@@ -143,7 +153,10 @@ interface AppState {
   setDropping(value: boolean): void;
   setZoom(value: number): void;
   setLightbox(src: string | null): void;
-  setRemoteBrowser(mode: "open" | "save" | null): void;
+  setRemoteBrowser(mode: "open" | "save" | "upload" | null): void;
+  /** Upload… a file on this Mac: pick where on a remote host. */
+  startUpload(localPath: string): void;
+  setNotice(notice: Notice | null): void;
   setAboutOpen(open: boolean): void;
   setImportOpen(open: boolean, link?: string): void;
   setRenaming(docId: string | null): void;
@@ -252,6 +265,8 @@ export const useStore = create<AppState>()((set, get) => ({
   zoom: initialZoom,
   lightboxSrc: null,
   remoteBrowser: null,
+  uploadSource: null,
+  notice: null,
   aboutOpen: false,
   importOpen: false,
   renaming: null,
@@ -382,6 +397,14 @@ export const useStore = create<AppState>()((set, get) => ({
 
   setAboutOpen(open) {
     if (get().aboutOpen !== open) set({ aboutOpen: open });
+  },
+
+  startUpload(localPath) {
+    set({ uploadSource: localPath, remoteBrowser: "upload" });
+  },
+
+  setNotice(notice) {
+    set({ notice });
   },
 
   setRenaming(docId) {
