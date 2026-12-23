@@ -227,6 +227,18 @@ export interface PublishStep {
   run?: boolean;
   args?: unknown;
   save?: Record<string, string>;
+  /** Run only when this value is set. */
+  if?: string;
+}
+
+/** A target's folders, for choosing where a new page goes. */
+export interface FoldersConfig {
+  list: PublishStep;
+  children?: PublishStep;
+  items: string;
+  childItems: string;
+  id: string;
+  name: string;
 }
 
 export interface PublishTarget {
@@ -238,6 +250,7 @@ export interface PublishTarget {
   urlTemplate?: string;
   /** Other link shapes for the same page, with `{id}` (e.g. a review link). */
   links?: string[];
+  folders?: FoldersConfig;
   public?: boolean;
   format?: "markdown" | "html";
   /** The target has an `images` command that uploads a document's images. */

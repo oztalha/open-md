@@ -5,6 +5,14 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.33] — 2026-12-22
+
+### Added
+- Publish: choose the folder a new page goes in (**Folder: Root · Change…**),
+  on targets with a `folders` config. The last folder used is the default.
+  New linked documents go in the same folder.
+- Steps can run only when a value is set (`"if": "folder"`).
+
 ## [0.21.32] — 2026-12-22
 
 ### Fixed
@@ -921,6 +929,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.33]: https://github.com/oztalha/open-md/releases/tag/v0.21.33
 [0.21.32]: https://github.com/oztalha/open-md/releases/tag/v0.21.32
 [0.21.31]: https://github.com/oztalha/open-md/releases/tag/v0.21.31
 [0.21.30]: https://github.com/oztalha/open-md/releases/tag/v0.21.30

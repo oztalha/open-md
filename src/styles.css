@@ -3806,3 +3806,82 @@ input[type="radio"]:disabled {
   color: #f85149;
   font-weight: 600;
 }
+
+/* Publish → folder for a new page. */
+.folder-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.folder-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.folder-picker-label {
+  color: var(--fg-muted);
+}
+.folder-picker-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-picker-list {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  max-height: 220px;
+  overflow: auto;
+  padding: 4px;
+}
+.folder-picker-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--fg-muted);
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+}
+.folder-picker-crumbs button,
+.folder-picker-item button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.folder-picker-crumbs button.here {
+  color: var(--fg);
+  font-weight: 500;
+}
+.folder-picker-crumbs .folder-picker-choose {
+  color: var(--accent);
+  font-weight: 500;
+}
+.folder-picker-item {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.folder-picker-item:hover,
+.folder-picker-item.selected {
+  background: var(--accent-soft);
+}
+.folder-picker-name {
+  flex: 1;
+  text-align: left;
+}
+.folder-picker-open {
+  color: var(--fg-muted) !important;
+  font-size: 15px !important;
+  padding: 0 8px !important;
+}

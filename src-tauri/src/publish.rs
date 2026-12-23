@@ -52,6 +52,35 @@ pub struct Step {
     args: Value,
     #[serde(default)]
     save: HashMap<String, String>,
+    /// Run only when this value is set (e.g. `"folder"`: a folder was picked).
+    #[serde(default, rename = "if", skip_serializing_if = "Option::is_none")]
+    when: Option<String>,
+}
+
+/// Folders on a target, for the Publish dialog's folder picker: `list` gives
+/// the top-level folders, `children` (with `{folder}`) the ones inside a folder.
+/// The picked folder's id is `{folder}` in the `create` steps.
+#[derive(Deserialize, Serialize, Clone)]
+pub struct FoldersCfg {
+    list: Step,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    children: Option<Step>,
+    /// Where the folders are in each reply (dotted path; empty: the reply itself).
+    #[serde(default)]
+    items: String,
+    #[serde(default, rename = "childItems")]
+    child_items: String,
+    #[serde(default = "default_folder_id")]
+    id: String,
+    #[serde(default = "default_folder_name")]
+    name: String,
+}
+
+fn default_folder_id() -> String {
+    "id".into()
+}
+fn default_folder_name() -> String {
+    "name".into()
 }
 
 #[derive(Deserialize, Serialize, Clone)]
@@ -78,6 +107,8 @@ pub struct Target {
     /// Import from Link and ⇧⌘O like `urlTemplate`; `{id}` marks the id.
     #[serde(default, rename = "links", skip_serializing_if = "Vec::is_empty")]
     link_templates: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    folders: Option<FoldersCfg>,
     #[serde(default)]
     public: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -142,6 +173,7 @@ fn builtin(id: &str, label: &str, kind: &str) -> Target {
         import_steps: vec![],
         url_template: None,
         link_templates: vec![],
+        folders: None,
         public: false,
         format: None,
         images: None,
@@ -607,6 +639,7 @@ pub async fn publish_mcp_open(
         .iter()
         .chain(&target.update)
         .chain(&target.import_steps)
+        .chain(target.folders.iter().flat_map(|f| std::iter::once(&f.list).chain(f.children.as_ref())))
         .filter(|s| s.command.is_none())
         .map(|s| s.tool.clone())
         .collect();

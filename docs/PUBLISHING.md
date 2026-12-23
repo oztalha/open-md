@@ -159,6 +159,13 @@ Each target has an `id` (used to remember where a document was published), a
   identifies the published document, and `url` is the link.
 - `urlTemplate` builds the link from saved values (e.g. `{id}`) when the reply
   doesn't include one. The link from the first publish is kept on updates.
+- `folders` lets the Publish dialog choose where a new page goes:
+  `{"list": <step>, "children": <step with {folder}>, "items": "", "childItems":
+  "subfolders", "id": "folder_id", "name": "name"}`. `items` / `childItems` are
+  dotted paths to the folder arrays in the replies (empty: the reply itself).
+  The chosen folder's id is `{folder}` (empty for the top level) in `create`.
+- A step with `"if": "folder"` runs only when that value is set (e.g. a
+  `move` step after `create` when a folder was chosen).
 - `links` lists other link shapes for the same page, e.g.
   `["https://notes.example.com/review/{id}"]`, so Import from Link and ⇧⌘O
   recognize them too. Links built by the app still use `urlTemplate`.

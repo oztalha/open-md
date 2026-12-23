@@ -25,6 +25,7 @@ import {
   verifyPublished,
 } from "../publish";
 import { keyForDoc } from "../annotations";
+import { FolderPicker, lastFolder, rememberFolder, type PickedFolder } from "./FolderPicker";
 import { startPublish } from "../publishJob";
 import type { PublishJob } from "../publishJob";
 import { displayTitle } from "../types";
@@ -225,6 +226,11 @@ function Publish() {
 
   const target = targets?.find((t) => t.id === selected);
   const existing = target ? records[target.id] : undefined;
+  // Where a new page goes, on targets with folders: last used, else the top level.
+  const [folder, setFolder] = useState<PickedFolder | null>(null);
+  useEffect(() => {
+    setFolder(target ? lastFolder(target.id) : null);
+  }, [target?.id]);
   const docKey = keyForDoc(doc);
   const syncError = useStore((s) =>
     target && docKey ? s.publishErrors[publishErrorKey(docKey, target.id)] : undefined,
@@ -345,6 +351,7 @@ function Publish() {
   const publish = (copy = false) => {
     if (!doc || !target || busy || passwordTooShort || needsSaveFirst) return;
     localStorage.setItem(LAST_TARGET_KEY, target.id);
+    if (target.folders && (!existing || copy)) rememberFolder(target.id, folder);
     setStatus({ kind: "idle" });
     setRemovalShown(false);
     void startPublish(doc, target, {
@@ -358,6 +365,7 @@ function Publish() {
       open: pagesTarget ? !requirePassword : undefined,
       listed: pagesTarget ? listed : undefined,
       sync: !existing && isGithubDoc(doc) ? syncNew : undefined,
+      folder: target.folders && (!existing || copy) ? folder?.id : undefined,
       locked: protectedPage,
     });
     // The corner indicator (PublishProgress) follows it from here, out of the way.
@@ -520,6 +528,10 @@ function Publish() {
               ))}
             </div>
           )
+        )}
+
+        {target?.folders && !existing && (
+          <FolderPicker target={target} value={folder} onChange={setFolder} disabled={busy} />
         )}
 
         {existing && (

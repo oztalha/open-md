@@ -494,6 +494,7 @@ async function runSteps(
   let session: number | undefined;
   try {
     for (const [index, step] of steps.entries()) {
+      if (step.if && !vars[step.if]) continue;
       let data: unknown;
       if (step.run) {
         data = await publishStepCommand(target.id, update === true, index, vars, update === "import" ? "import" : undefined);
@@ -569,6 +570,34 @@ export function linkExistingPage(doc: Doc, target: PublishTarget, link: string):
     });
   useStore.getState().bumpPublished();
   return record;
+}
+
+export interface TargetFolder {
+  id: string;
+  name: string;
+}
+
+/** The folders in `parent` (top level when null) on a target with `folders`. */
+export async function listFolders(target: PublishTarget, parent: string | null): Promise<TargetFolder[]> {
+  const cfg = target.folders;
+  if (!cfg) return [];
+  const step = parent ? cfg.children : cfg.list;
+  if (!step) return [];
+  const session = await mcpOpen(target.id);
+  try {
+    const result = await mcpCall(session, step.tool, fill(step.args ?? {}, { folder: parent ?? "" }));
+    if (result.isError) throw new Error(`${target.label}: ${resultText(result) || "couldn't list folders"}`);
+    const data = resultData(result);
+    const path = parent ? cfg.childItems : cfg.items;
+    const items = path ? pick(data, path) : data;
+    if (!Array.isArray(items)) return [];
+    return items
+      .map((f) => ({ id: String(pick(f, cfg.id) ?? ""), name: String(pick(f, cfg.name) ?? "") }))
+      .filter((f) => f.id)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  } finally {
+    void mcpClose(session);
+  }
 }
 
 /** Targets that can publish: an MCP target with only `import` steps can't. */
@@ -891,6 +920,8 @@ async function publishText(
     open?: boolean;
     listed?: boolean;
     sync?: boolean;
+    /** The folder a new page goes in (targets with `folders`). */
+    folder?: string;
   } = {},
   batch?: PagesBatch,
 ): Promise<{
@@ -961,6 +992,7 @@ async function publishText(
       contents,
       previous,
       account,
+      extra.folder,
     ));
   }
 
@@ -1123,6 +1155,7 @@ async function publishTo(
   contents: string,
   previous: PublishRecord | undefined,
   account: string | undefined,
+  folder?: string,
 ): Promise<{ id: string; url: string }> {
   let id = "";
   let url = "";
@@ -1162,7 +1195,7 @@ async function publishTo(
     // Local images are uploaded to the page, so the published copy shows them.
     // That needs the page's id: a new page is created first, then updated.
     const images = target.uploadsImages && target.format !== "html" ? localImageRefs(contents) : [];
-    let vars: Record<string, string> = { file, title, content: contents };
+    let vars: Record<string, string> = { file, title, content: contents, folder: folder ?? "" };
     if (updating) {
       const withImages = await uploadImages(doc, target, previous.id, contents, images);
       vars = { ...vars, id: previous.id, content: withImages, file: await writePublishTemp(basename(file), withImages) };
@@ -1268,6 +1301,8 @@ export async function publishDoc(
     listed?: boolean;
     /** GitHub documents: keep this document (not its linked ones) in sync. */
     sync?: boolean;
+    /** The folder new pages go in (this one and new linked ones). */
+    folder?: string;
     onProgress?: (text: string) => void;
   } = {},
 ): Promise<PublishOutcome> {
@@ -1310,6 +1345,7 @@ export async function publishDoc(
             account: options.account,
             password: prior ? undefined : options.password,
             open: prior ? undefined : options.open,
+            folder: options.folder,
           },
           batch,
         );
@@ -1342,6 +1378,7 @@ export async function publishDoc(
       open: options.open,
       listed: options.listed,
       sync: options.sync,
+      folder: options.folder,
     },
     batch,
   );
