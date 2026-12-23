@@ -1,3 +1,4 @@
+import { placeFor, rememberPlace } from "../readingPlace";
 import { useCallback, useEffect, useRef } from "react";
 import type { LeafNode } from "../types";
 import { useStore } from "../store";
@@ -103,6 +104,8 @@ export function Tile({ leaf }: { leaf: LeafNode }) {
   // Anchoring by source line (not pixel fraction) is exact — the raw source and
   // the rendered HTML have very different heights.
   const anchorLine = useRef(1);
+  // While going back to a saved place, the scrolls it causes aren't recorded.
+  const restoring = useRef(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const prev = useRef({ mode: leaf.mode, docId: leaf.docId });
 
@@ -136,6 +139,10 @@ export function Tile({ leaf }: { leaf: LeafNode }) {
           const line = previewTopLine(target);
           if (line != null) anchorLine.current = line;
         }
+        // Only the visible pane says where you are (a collapsed one scrolls too).
+        const mode = useStore.getState().views[leaf.docId]?.mode;
+        if (!restoring.current && mode !== (isEditor ? "preview" : "editor"))
+          rememberPlace(useStore.getState().docs[leaf.docId], anchorLine.current);
 
         // Co-scroll the other pane to the same source position (split view).
         const view = getEditorView(leaf.docId);
@@ -154,6 +161,56 @@ export function Tile({ leaf }: { leaf: LeafNode }) {
     },
     [leaf.docId],
   );
+
+  // Another document in this tile (a tab switch, or a file opened again): go
+  // back to where it was being read. The preview renders in steps, so the
+  // line is re-applied as it grows, until the user scrolls themselves.
+  useEffect(() => {
+    const doc = useStore.getState().docs[leaf.docId];
+    const line = placeFor(doc);
+    anchorLine.current = line;
+    const body = bodyRef.current;
+    if (!body || line <= 1) return;
+    const mode = leaf.mode;
+    let stopped = false;
+    restoring.current = true;
+    const stop = () => {
+      stopped = true;
+      restoring.current = false;
+    };
+    body.addEventListener("wheel", stop, { capture: true, passive: true });
+    body.addEventListener("keydown", stop, { capture: true });
+    body.addEventListener("pointerdown", stop, { capture: true });
+    const run = () => {
+      if (stopped) return;
+      if (mode !== "preview") {
+        const view = getEditorView(leaf.docId);
+        if (view) scrollEditorToLine(view, line);
+      }
+      const preview = body.querySelector<HTMLElement>(".preview");
+      if (preview && mode !== "editor") scrollPreviewToLine(preview, line);
+    };
+    const preview = body.querySelector<HTMLElement>(".preview");
+    const ro = new ResizeObserver(run);
+    if (preview) {
+      ro.observe(preview);
+      for (const child of Array.from(preview.children)) ro.observe(child);
+    }
+    const raf = requestAnimationFrame(() => requestAnimationFrame(run));
+    const timer = setTimeout(() => {
+      stop();
+      ro.disconnect();
+    }, 1500);
+    return () => {
+      restoring.current = false;
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      ro.disconnect();
+      body.removeEventListener("wheel", stop, { capture: true });
+      body.removeEventListener("keydown", stop, { capture: true });
+      body.removeEventListener("pointerdown", stop, { capture: true });
+    };
+  }, [leaf.docId]);
 
   // On a view-mode toggle of the SAME document (e.g. ⌘⇧V), restore the reading
   // line in whichever pane is now visible. The editor uses CodeMirror's scroll

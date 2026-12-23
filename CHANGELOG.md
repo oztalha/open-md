@@ -5,6 +5,13 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.32] — 2026-12-22
+
+### Fixed
+- Going back to a tab, or opening a file again later, started at the top.
+  OpenMD now remembers where each document was being read and goes back
+  there (saved files are remembered across launches).
+
 ## [0.21.31] — 2026-12-18
 
 ### Changed
@@ -914,6 +921,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.32]: https://github.com/oztalha/open-md/releases/tag/v0.21.32
 [0.21.31]: https://github.com/oztalha/open-md/releases/tag/v0.21.31
 [0.21.30]: https://github.com/oztalha/open-md/releases/tag/v0.21.30
 [0.21.29]: https://github.com/oztalha/open-md/releases/tag/v0.21.29
