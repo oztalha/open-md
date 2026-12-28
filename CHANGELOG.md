@@ -5,6 +5,14 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.36] — 2026-12-28
+
+### Added
+- A bar over a remote document when OpenMD can't check it for changes for
+  more than a few seconds ("Can't reach host. Showing the version from
+  8:20 AM."), or when the file was deleted or moved. It has a Retry button,
+  shows the error on hover, and goes away by itself once a check works.
+
 ## [0.21.35] — 2026-12-28
 
 ### Fixed
@@ -953,6 +961,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.36]: https://github.com/oztalha/open-md/releases/tag/v0.21.36
 [0.21.35]: https://github.com/oztalha/open-md/releases/tag/v0.21.35
 [0.21.34]: https://github.com/oztalha/open-md/releases/tag/v0.21.34
 [0.21.33]: https://github.com/oztalha/open-md/releases/tag/v0.21.33

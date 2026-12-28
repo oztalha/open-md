@@ -1,5 +1,9 @@
+import { retryRemote } from "../autoReload";
+import { clockTime } from "../remoteHealth";
+import { isGithubHost } from "../remote";
+import { useSettings } from "../settings";
 import { placeFor, rememberPlace } from "../readingPlace";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { LeafNode } from "../types";
 import { useStore } from "../store";
 import { showTileContextMenu } from "../contextMenu";
@@ -92,6 +96,36 @@ function scrollEditorToLine(view: EditorView, line: number): void {
   const n = Math.max(1, Math.min(line, view.state.doc.lines));
   const pos = view.state.doc.line(n).from;
   view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: "start" }) });
+}
+
+/** Over a remote document that can't be checked for changes; gone once it can. */
+function RemoteTroubleBar({ docId, host }: { docId: string; host: string }) {
+  const trouble = useStore((s) => s.remoteTrouble[docId]);
+  const on = useSettings((s) => s.settings.autoReload);
+  const [busy, setBusy] = useState(false);
+  if (!trouble || !on) return null;
+  const what = trouble.gone
+    ? `This file is no longer on ${host} (deleted or moved).`
+    : `Can't reach ${isGithubHost(host) ? "GitHub" : host}.`;
+  const version = trouble.since
+    ? `Showing the version from ${clockTime(trouble.since)}.`
+    : "This may not be the latest version.";
+  return (
+    <div className="disk-banner" role="status" title={trouble.error}>
+      <span>
+        {what} {version}
+      </span>
+      <button
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          void retryRemote().finally(() => setBusy(false));
+        }}
+      >
+        {busy ? "Retrying…" : "Retry"}
+      </button>
+    </div>
+  );
 }
 
 export function Tile({ leaf }: { leaf: LeafNode }) {
@@ -310,6 +344,7 @@ export function Tile({ leaf }: { leaf: LeafNode }) {
           <button onClick={() => useStore.getState().setChangedOnDisk(leaf.docId, false)}>Keep mine</button>
         </div>
       )}
+      {doc.remote && <RemoteTroubleBar docId={doc.id} host={doc.remote.host} />}
       <FindBar />
       <div className="tile-body" ref={attachBody}>
         <div className={`pane${showEditor ? "" : " pane-hidden"}`} style={{ flex: editorFlex }}>

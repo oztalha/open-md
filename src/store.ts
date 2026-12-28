@@ -2,6 +2,7 @@ import { Transaction } from "@codemirror/state";
 import { create } from "zustand";
 import type { Doc, LeafNode, TabView, ViewMode } from "./types";
 import type { PublishJob } from "./publishJob";
+import type { RemoteTrouble } from "./remoteHealth";
 import { basename, displayTitle, isCodePath, isDataPath, isDirty, isImagePath, isPristine } from "./types";
 import {
   askToSave,
@@ -102,6 +103,8 @@ interface AppState {
   uploadSource: string | null;
   /** A short message in the corner (e.g. "Uploaded to …"), with buttons. */
   notice: Notice | null;
+  /** Remote documents that can't be checked for changes right now, by id. */
+  remoteTrouble: Record<string, RemoteTrouble>;
   /** Files dropped while the remote browser is open, waiting to be uploaded. */
   remoteDrop: string[] | null;
   /** Whether the About window is showing. */
@@ -160,6 +163,7 @@ interface AppState {
   setAboutOpen(open: boolean): void;
   setImportOpen(open: boolean, link?: string): void;
   setRenaming(docId: string | null): void;
+  setRemoteTrouble(docId: string, trouble: RemoteTrouble | null): void;
   setUpdateFrom(docId: string | null): void;
   setRemoteDrop(paths: string[] | null): void;
   setPublishOpen(open: boolean): void;
@@ -267,6 +271,7 @@ export const useStore = create<AppState>()((set, get) => ({
   remoteBrowser: null,
   uploadSource: null,
   notice: null,
+  remoteTrouble: {},
   aboutOpen: false,
   importOpen: false,
   renaming: null,
@@ -405,6 +410,14 @@ export const useStore = create<AppState>()((set, get) => ({
 
   setNotice(notice) {
     set({ notice });
+  },
+
+  setRemoteTrouble(docId, trouble) {
+    if (!trouble && !get().remoteTrouble[docId]) return;
+    set((s) => {
+      const { [docId]: _old, ...rest } = s.remoteTrouble;
+      return { remoteTrouble: trouble ? { ...rest, [docId]: trouble } : rest };
+    });
   },
 
   setRenaming(docId) {

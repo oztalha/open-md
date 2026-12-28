@@ -4,11 +4,19 @@ import { useSettings } from "./settings";
 import { useStore } from "./store";
 import { isGithubHost } from "./remote";
 import { getEditorView } from "./editor/registry";
+import { RemoteHealth } from "./remoteHealth";
 
 /** How often the visible remote tab is checked for changes (ms). */
 const REMOTE_POLL_MS = 4000;
 /** GitHub tabs: each check is an API call, and the API is rate-limited. */
 const GITHUB_POLL_MS = 30000;
+
+let pollNow: (() => Promise<void>) | null = null;
+
+/** Check the visible remote tab right away (Retry on the "Can't reach" bar). */
+export async function retryRemote(): Promise<void> {
+  await pollNow?.();
+}
 
 /**
  * Reload open files when they change outside the app (an agent rewriting a
@@ -57,27 +65,39 @@ export function initAutoReload(): void {
   // Remote: poll the visible tab only.
   const signatures = new Map<string, string>();
   const polledAt = new Map<string, number>();
+  const health = new Map<string, RemoteHealth>();
   let polling = false;
-  const pollRemote = async () => {
+  const pollRemote = async (force = false) => {
     if (polling || !useSettings.getState().settings.autoReload || !document.hasFocus()) return;
     const { activeId, docs } = useStore.getState();
     const doc = docs[activeId];
     if (!doc?.remote) return;
     const every = isGithubHost(doc.remote.host) ? GITHUB_POLL_MS : REMOTE_POLL_MS;
-    if (Date.now() - (polledAt.get(doc.id) ?? 0) < every - 500) return;
-    polledAt.set(doc.id, Date.now());
+    const started = Date.now();
+    if (!force && started - (polledAt.get(doc.id) ?? 0) < every - 500) return;
+    polledAt.set(doc.id, started);
     polling = true;
+    const state = health.get(doc.id) ?? new RemoteHealth();
+    health.set(doc.id, state);
     try {
       const sig = await remoteStat(doc.remote.host, doc.remote.path);
       // The first check compares the text too: the file may have changed
       // since it was read. Recorded only once read, so a failed read retries.
-      if (signatures.get(doc.id) !== sig && (await check(doc.id))) signatures.set(doc.id, sig);
-    } catch {
-      // Offline, file gone, ssh hiccup: try again next tick.
+      if (signatures.get(doc.id) !== sig) {
+        if (!(await check(doc.id))) throw new Error("The file changed, but couldn't be read.");
+        signatures.set(doc.id, sig);
+      }
+      state.ok(Date.now());
+      useStore.getState().setRemoteTrouble(doc.id, null);
+    } catch (err) {
+      // Offline, file gone, ssh hiccup: try again next tick, and say so if it lasts.
+      const trouble = state.failed(started, Date.now(), err instanceof Error ? err.message : String(err));
+      if (trouble && useStore.getState().docs[doc.id]) useStore.getState().setRemoteTrouble(doc.id, trouble);
     } finally {
       polling = false;
     }
   };
+  pollNow = () => pollRemote(true);
   setInterval(() => void pollRemote(), REMOTE_POLL_MS);
   window.addEventListener("focus", () => void pollRemote());
 }
