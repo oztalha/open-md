@@ -224,18 +224,21 @@ fn mux_opts() -> Vec<String> {
 /// `/tmp/openmd-ssh-<uid>`, private to this user (short, for the socket path
 /// limit). If it can't be made safely (someone else's, a symlink, open
 /// permissions), connections just aren't shared.
-fn control_dir() -> Option<&'static str> {
+fn control_dir() -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+    let uid = std::fs::metadata(std::env::var_os("HOME")?).ok()?.uid();
+    private_dir(&format!("/tmp/openmd-ssh-{uid}"), uid)
+}
+
+/// Make `dir` if it's missing, and return it if only `uid` can use it. Done on
+/// every call, not once: macOS clears old files from /tmp while the app runs,
+/// and ssh fails outright (exit 255) when its ControlPath folder is gone.
+fn private_dir(dir: &str, uid: u32) -> Option<String> {
     use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
-    static DIR: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| {
-        let uid = std::fs::metadata(std::env::var_os("HOME")?).ok()?.uid();
-        let dir = format!("/tmp/openmd-ssh-{uid}");
-        let _ = std::fs::DirBuilder::new().mode(0o700).create(&dir);
-        let meta = std::fs::symlink_metadata(&dir).ok()?;
-        let private = meta.is_dir() && meta.uid() == uid && meta.permissions().mode() & 0o077 == 0;
-        private.then_some(dir)
-    })
-    .as_deref()
+    let _ = std::fs::DirBuilder::new().mode(0o700).create(dir);
+    let meta = std::fs::symlink_metadata(dir).ok()?;
+    let private = meta.is_dir() && meta.uid() == uid && meta.permissions().mode() & 0o077 == 0;
+    private.then(|| dir.to_string())
 }
 
 /// Run `remote` on `host`, retrying when the connection itself failed (ssh
@@ -1326,6 +1329,22 @@ pub fn run() {
 
 #[cfg(test)]
 mod search_tests {
+
+    #[test]
+    fn socket_folder_comes_back_after_tmp_is_cleaned() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let uid = std::fs::metadata(std::env::var_os("HOME").unwrap()).unwrap().uid();
+        let dir = std::env::temp_dir().join(format!("openmd-mux-test-{}", std::process::id()));
+        let path = dir.to_str().unwrap();
+        assert_eq!(super::private_dir(path, uid).as_deref(), Some(path));
+        std::fs::remove_dir(&dir).unwrap();
+        assert_eq!(super::private_dir(path, uid).as_deref(), Some(path));
+        assert!(dir.is_dir());
+        // Open to others: not used.
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(super::private_dir(path, uid), None);
+        std::fs::remove_dir(&dir).unwrap();
+    }
     #[test]
     fn listing_lines() {
         let e = super::parse_listing_line("f\t1793690670.25\t2546\tnotes v2.md").unwrap();

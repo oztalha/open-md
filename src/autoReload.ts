@@ -69,9 +69,9 @@ export function initAutoReload(): void {
     polling = true;
     try {
       const sig = await remoteStat(doc.remote.host, doc.remote.path);
-      const prev = signatures.get(doc.id);
-      signatures.set(doc.id, sig);
-      if (prev !== undefined && prev !== sig) await check(doc.id);
+      // The first check compares the text too: the file may have changed
+      // since it was read. Recorded only once read, so a failed read retries.
+      if (signatures.get(doc.id) !== sig && (await check(doc.id))) signatures.set(doc.id, sig);
     } catch {
       // Offline, file gone, ssh hiccup: try again next tick.
     } finally {
@@ -82,26 +82,30 @@ export function initAutoReload(): void {
   window.addEventListener("focus", () => void pollRemote());
 }
 
-/** Re-read a doc's file and reload it, or flag it if it has unsaved edits. */
-async function check(docId: string): Promise<void> {
+/**
+ * Re-read a doc's file and reload it, or flag it if it has unsaved edits.
+ * False when the file couldn't be read.
+ */
+async function check(docId: string): Promise<boolean> {
   const doc = useStore.getState().docs[docId];
-  if (!doc || (!doc.path && !doc.remote)) return;
+  if (!doc || (!doc.path && !doc.remote)) return false;
   let disk: string;
   try {
     disk = doc.remote ? await readRemoteFile(doc.remote.host, doc.remote.path) : await readTextFile(doc.path!);
   } catch {
-    return; // deleted or mid-write; the next change event will tell us
+    return false; // deleted or mid-write; the next change event will tell us
   }
   const state = useStore.getState();
   const current = state.docs[docId];
-  if (!current) return;
+  if (!current) return false;
   const live = getEditorView(docId)?.state.doc.toString() ?? current.content;
   if (disk === live) {
     // Our own save (or the same text): just make sure it counts as saved.
     if (current.saved !== disk) state.applyExternal(docId, disk);
-    return;
+    return true;
   }
-  if (disk === current.saved) return; // nothing new on disk
+  if (disk === current.saved) return true; // nothing new on disk
   if (live === current.saved) state.applyExternal(docId, disk);
   else state.setChangedOnDisk(docId, true);
+  return true;
 }

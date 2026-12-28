@@ -5,6 +5,16 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.35] — 2026-12-28
+
+### Fixed
+- After OpenMD had been running for a few days, remote files stopped
+  refreshing and couldn't be opened or saved ("unix_listener: cannot bind to
+  path /tmp/openmd-ssh-…"). macOS had cleared the folder in /tmp that holds
+  the shared ssh connections; OpenMD now makes it again whenever it's missing.
+- A remote file that changed between being opened and the first check for
+  changes wasn't refreshed, nor was one whose re-read failed once.
+
 ## [0.21.34] — 2026-12-23
 
 ### Added
@@ -943,6 +953,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.35]: https://github.com/oztalha/open-md/releases/tag/v0.21.35
 [0.21.34]: https://github.com/oztalha/open-md/releases/tag/v0.21.34
 [0.21.33]: https://github.com/oztalha/open-md/releases/tag/v0.21.33
 [0.21.32]: https://github.com/oztalha/open-md/releases/tag/v0.21.32
