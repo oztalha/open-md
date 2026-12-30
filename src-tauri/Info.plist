@@ -9,7 +9,7 @@
       <string>com.oztalha.open-md</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>mdviewer</string>
+        <string>openmd</string>
       </array>
     </dict>
   </array>

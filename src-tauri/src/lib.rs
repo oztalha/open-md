@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, State, Wry};
 
 #[derive(serde::Deserialize)]
 struct RecentItem {
-    /// Open spec (local path or mdviewer:// URL) used as the menu item id suffix.
+    /// Open spec (local path or openmd:// URL) used as the menu item id suffix.
     spec: String,
     label: String,
 }
@@ -182,7 +182,7 @@ async fn search_files(
 /// Reject anything that isn't a plain `[user@]host` token. Critically this
 /// blocks a leading `-`, which `ssh` would otherwise treat as an option
 /// (e.g. `-oProxyCommand=…` = arbitrary command execution) — reachable via the
-/// mdviewer:// URL scheme, so this is a hard gate, not just hygiene.
+/// openmd:// URL scheme, so this is a hard gate, not just hygiene.
 fn validate_host(host: &str) -> Result<(), String> {
     let ok = !host.is_empty()
         && !host.starts_with('-')
@@ -815,8 +815,8 @@ fn register_as_default_markdown_app() {
         }
     }
 
-    // Claim the mdviewer:// URL scheme (remote-file deep links).
-    let scheme = CFString::new("mdviewer");
+    // Claim the openmd:// URL scheme (remote-file deep links).
+    let scheme = CFString::new("openmd");
     unsafe {
         LSSetDefaultHandlerForURLScheme(
             scheme.as_concrete_TypeRef(),
@@ -1298,7 +1298,7 @@ pub fn run() {
             // as Apple events, not CLI args.
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Opened { urls } = event {
-                // File opens arrive as file:// URLs; mdviewer:// deep links
+                // File opens arrive as file:// URLs; openmd:// deep links
                 // (remote files) pass through as their raw string for the
                 // frontend to classify.
                 let paths: Vec<String> = urls

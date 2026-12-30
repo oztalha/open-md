@@ -70,7 +70,7 @@ for what's new in each version.
   a link to a repo, folder or file, or type `owner/repo`. Private repos work
   through your [`gh`](https://cli.github.com) login.
 - **From the agent itself:** have it print `mdv host:/path/report.md` or a
-  clickable `mdviewer://open?host=…&path=…` link (add `:LINE` to open at a
+  clickable `openmd://open?host=…&path=…` link (add `:LINE` to open at a
   line). See [the `mdv` launcher](#command-line-launcher-mdv).
 - **On your Mac:** ⌘O, drag a file onto the window, or open `.md` files from
   Finder. **Open all .md files** opens every report in a folder at once.
@@ -208,7 +208,7 @@ Override the source location with `MDV_DIR`; force a rebuild with `mdv --rebuild
 To have an agent on a remote box hand you a link it can open, print either:
 
 ```
-mdviewer://open?host=<your-ssh-alias>&path=/abs/path/to/file.md
+openmd://open?host=<your-ssh-alias>&path=/abs/path/to/file.md
 mdv <your-ssh-alias>:/abs/path/to/file.md
 ```
 

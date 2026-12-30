@@ -26,7 +26,7 @@ export interface Settings {
   formatOnSave: boolean;
   /** Copy Path (⇧⌘C) prefixes remote paths with `host:` when true. */
   copyPathWithHost: boolean;
-  /** SSH host used when an mdviewer:// link or `mdv` command omits one. */
+  /** SSH host used when an openmd:// link or `mdv` command omits one. */
   defaultRemoteHost: string;
   /** Keybind overrides by action id (CodeMirror syntax for editor actions, menu syntax for menu actions). */
   keybinds: Record<string, string>;

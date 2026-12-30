@@ -21,7 +21,7 @@ export function splitLineSuffix(path: string): { path: string; line?: number } {
 /**
  * A safe `[user@]host` token. Must match the backend's `validate_host` — most
  * importantly, no leading `-` (which ssh would treat as an option, e.g.
- * `-oProxyCommand=…`). Defense-in-depth for mdviewer:// deep-link hosts; the
+ * `-oProxyCommand=…`). Defense-in-depth for openmd:// deep-link hosts; the
  * Rust command is the authoritative gate.
  */
 export function isValidHost(host: string): boolean {
@@ -60,12 +60,12 @@ export function isGithubUrl(spec: string): boolean {
 
 /**
  * Classify a string passed to "open" — a local path, a remote `host:/path`
- * spec, or an `mdviewer://` deep link. An empty host falls back to the
+ * spec, or an `openmd://` deep link. An empty host falls back to the
  * configured default remote host.
  *
  * Accepted remote forms:
- *   mdviewer://open?host=HOST&path=/abs/path
- *   mdviewer://HOST/abs/path
+ *   openmd://open?host=HOST&path=/abs/path
+ *   openmd://HOST/abs/path
  *   HOST:/abs/path        HOST:~/rel/path        :/abs/path (default host)
  */
 export function parseOpenSpec(spec: string, defaultHost: string): OpenSpec {
@@ -82,13 +82,13 @@ export function parseOpenSpec(spec: string, defaultHost: string): OpenSpec {
 function parseOpenSpecRaw(spec: string, defaultHost: string): OpenSpec {
   const trimmed = spec.trim();
 
-  if (/^mdviewer:\/\//i.test(trimmed)) {
+  if (/^openmd:\/\//i.test(trimmed)) {
     try {
       const url = new URL(trimmed);
       let host = url.searchParams.get("host") ?? "";
       let path = url.searchParams.get("path") ?? "";
       if (!path) {
-        // Path-style: mdviewer://HOST/abs/path
+        // Path-style: openmd://HOST/abs/path
         host = host || decodeURIComponent(url.hostname);
         path = decodeURIComponent(url.pathname);
       }
@@ -115,10 +115,10 @@ function parseOpenSpecRaw(spec: string, defaultHost: string): OpenSpec {
   return { kind: "local", path: trimmed };
 }
 
-/** Build an mdviewer:// deep link for a remote file (for docs / sharing). */
+/** Build an openmd:// deep link for a remote file (for docs / sharing). */
 export function remoteUrl(ref: RemoteRef): string {
   const params = new URLSearchParams({ host: ref.host, path: ref.path });
-  return `mdviewer://open?${params.toString()}`;
+  return `openmd://open?${params.toString()}`;
 }
 
 /**

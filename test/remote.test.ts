@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isGithubHost, isValidHost, parseOpenSpec } from "../src/remote";
+import { isGithubHost, isValidHost, parseOpenSpec, remoteUrl } from "../src/remote";
 
 test("local paths stay local", () => {
   expect(parseOpenSpec("/Users/me/notes.md", "")).toEqual({ kind: "local", path: "/Users/me/notes.md" });
@@ -10,8 +10,20 @@ test("host:/path and :/path (default host)", () => {
   expect(parseOpenSpec(":/home/me/a.md", "box")).toEqual({ kind: "remote", ref: { host: "box", path: "/home/me/a.md" } });
 });
 
-test("mdviewer:// deep links", () => {
-  expect(parseOpenSpec("mdviewer://open?host=box&path=/a/b.md", "")).toEqual({ kind: "remote", ref: { host: "box", path: "/a/b.md" } });
+test("openmd:// deep links", () => {
+  expect(parseOpenSpec("openmd://open?host=box&path=/a/b.md", "")).toEqual({ kind: "remote", ref: { host: "box", path: "/a/b.md" } });
+  expect(parseOpenSpec("openmd://box/a/b.md", "")).toEqual({ kind: "remote", ref: { host: "box", path: "/a/b.md" } });
+  expect(parseOpenSpec("OPENMD://open?host=box&path=/a.md", "")).toMatchObject({ kind: "remote" });
+  // The host gate holds for links: never an ssh option.
+  expect(parseOpenSpec("openmd://open?host=-oProxyCommand%3Devil&path=/a.md", "").kind).toBe("local");
+  // What the app builds is what it parses.
+  const ref = { host: "box", path: "/a b/c&d.md" };
+  expect(remoteUrl(ref).startsWith("openmd://open?")).toBe(true);
+  expect(parseOpenSpec(remoteUrl(ref), "")).toMatchObject({ kind: "remote", ref });
+});
+
+test("the old mdviewer:// scheme isn't a link any more", () => {
+  expect(parseOpenSpec("mdviewer://open?host=box&path=/a.md", "").kind).toBe("local");
 });
 
 test("hosts that ssh would read as options are rejected", () => {
@@ -22,7 +34,7 @@ test("hosts that ssh would read as options are rejected", () => {
 test("path:LINE[:COL] suffixes become a line to jump to", () => {
   expect(parseOpenSpec("box:/tmp/a/prompt.md:33", "")).toEqual({ kind: "remote", ref: { host: "box", path: "/tmp/a/prompt.md" }, line: 33 });
   expect(parseOpenSpec("/Users/me/n.md:12:5", "")).toEqual({ kind: "local", path: "/Users/me/n.md", line: 12 });
-  expect(parseOpenSpec("mdviewer://open?host=box&path=/a.md&line=7", "")).toMatchObject({ line: 7 });
+  expect(parseOpenSpec("openmd://open?host=box&path=/a.md&line=7", "")).toMatchObject({ line: 7 });
   expect(parseOpenSpec("box:/tmp/plain.md", "")).toEqual({ kind: "remote", ref: { host: "box", path: "/tmp/plain.md" } });
 });
 

@@ -123,7 +123,7 @@ Left panel = local files, right panel = the remote tree. `Tab` switches panels,
 
 OpenMD → Settings (⌘,) → **Remote (SSH) → Default host** = `mybox`. Then
 host-less references resolve to it: `mdv :/path/to/file.md`,
-`mdviewer://open?path=/abs/path`, and the app's *Open Remote…* accepts just
+`openmd://open?path=/abs/path`, and the app's *Open Remote…* accepts just
 `:/path`. The mc helper above always passes an explicit host, which overrides the
 default, so this is purely for hand-typed use.
 

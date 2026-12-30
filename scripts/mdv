@@ -10,7 +10,7 @@
 #   mdv file.md [more.md …]     open local files
 #   mdv host:/path/to/file.md   open a file over SSH
 #   mdv :/path/to/file.md       open over SSH using the configured default host
-#   mdv 'mdviewer://open?host=H&path=/p'   open a deep link
+#   mdv 'openmd://open?host=H&path=/p'   open a deep link
 #   mdv --rebuild [args…]       force a rebuild, then run
 #
 # Auto-detects its own checkout by resolving this script's location (following

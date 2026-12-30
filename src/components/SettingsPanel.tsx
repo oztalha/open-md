@@ -238,7 +238,7 @@ export function SettingsPanel() {
               />
             </div>
             <p className="settings-note">
-              Used when an <code>mdviewer://</code> link or <code>mdv</code> command omits a
+              Used when an <code>openmd://</code> link or <code>mdv</code> command omits a
               host. Files open over your system SSH (honors <code>~/.ssh/config</code>).
             </p>
             <div className="settings-row">

@@ -212,7 +212,7 @@ interface AppState {
 
 /**
  * Files currently being read for opening, keyed like recents (path or
- * mdviewer:// URL). A slow read (e.g. SSH lag) must not let repeated clicks
+ * openmd:// URL). A slow read (e.g. SSH lag) must not let repeated clicks
  * open the same file in several tabs.
  */
 const opening = new Set<string>();

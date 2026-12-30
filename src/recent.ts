@@ -2,7 +2,7 @@ import { setRecentFiles } from "./ipc";
 
 /** An entry in the File → Open Recent menu. */
 export interface RecentEntry {
-  /** Open spec: a local path or an mdviewer:// URL. */
+  /** Open spec: a local path or an openmd:// URL. */
   spec: string;
   label: string;
   /** When it was last opened or saved (ms); missing on entries from older versions. */
@@ -15,10 +15,15 @@ const PINS_KEY = "pinnedFiles";
 const MAX = 500;
 const MENU_MAX = 20;
 
+/** Remote entries saved before the link scheme was renamed get the new one. */
+export function renameScheme(list: RecentEntry[]): RecentEntry[] {
+  return list.map((e) => ({ ...e, spec: e.spec.replace(/^mdviewer:\/\//i, "openmd://") }));
+}
+
 function load(): RecentEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as RecentEntry[]) : [];
+    return raw ? renameScheme(JSON.parse(raw) as RecentEntry[]) : [];
   } catch {
     return [];
   }
@@ -27,7 +32,7 @@ function load(): RecentEntry[] {
 function loadPins(): RecentEntry[] {
   try {
     const raw = localStorage.getItem(PINS_KEY);
-    return raw ? (JSON.parse(raw) as RecentEntry[]) : [];
+    return raw ? renameScheme(JSON.parse(raw) as RecentEntry[]) : [];
   } catch {
     return [];
   }

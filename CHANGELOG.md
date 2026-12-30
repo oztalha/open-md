@@ -5,6 +5,17 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.37] — 2026-12-30
+
+### Changed
+- Links to remote files now use `openmd://` (e.g.
+  `openmd://open?host=HOST&path=/abs/file.md`). `mdviewer://` links no longer
+  open OpenMD. Recent and pinned files are carried over.
+
+### Fixed
+- Links to remote files (`openmd://…`) inside a document did nothing when
+  clicked in the preview.
+
 ## [0.21.36] — 2026-12-28
 
 ### Added
@@ -961,6 +972,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.37]: https://github.com/oztalha/open-md/releases/tag/v0.21.37
 [0.21.36]: https://github.com/oztalha/open-md/releases/tag/v0.21.36
 [0.21.35]: https://github.com/oztalha/open-md/releases/tag/v0.21.35
 [0.21.34]: https://github.com/oztalha/open-md/releases/tag/v0.21.34

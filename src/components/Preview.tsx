@@ -298,7 +298,7 @@ export function Preview({ docId, empty }: { docId: string; empty: boolean }) {
       target?.scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (/^https?:\/\//i.test(href)) {
       void openUrl(href);
-    } else if (/^mdviewer:\/\//i.test(href)) {
+    } else if (/^openmd:\/\//i.test(href)) {
       void useStore.getState().openPaths([href]);
     } else if (!/^[a-z][a-z0-9+.-]*:/i.test(href)) {
       // A link to another file (relative or absolute) — open it if present.

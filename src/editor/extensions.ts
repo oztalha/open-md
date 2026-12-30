@@ -89,7 +89,7 @@ const frontmatterStyling = StateField.define<DecorationSet>({
  * Pasting a URL while text is selected wraps the selection as a markdown link
  * rather than overwriting it. Bare URLs with no selection paste normally.
  */
-const URL_PASTE_PATTERN = /^(?:https?|mailto|tel|ftp|file|mdviewer):\/\/\S+$|^mailto:\S+@\S+$/i;
+const URL_PASTE_PATTERN = /^(?:https?|mailto|tel|ftp|file|openmd):\/\/\S+$|^mailto:\S+@\S+$/i;
 
 const pasteLinkify = EditorView.domEventHandlers({
   paste(event, view) {

@@ -11,7 +11,8 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import { createHighlighter, bundledLanguages, type Highlighter, type BundledLanguage } from "shiki";
 
 /**
- * DOMPurify defaults plus the tauri asset: protocol (local images), minus
+ * DOMPurify defaults plus the tauri asset: protocol (local images) and our own
+ * openmd: links (to files on other machines), minus
  * <style> so a document can't restyle the app chrome. Raw HTML in markdown is
  * GitHub-style: rendered, but only after passing through this sanitizer.
  *
@@ -21,7 +22,7 @@ import { createHighlighter, bundledLanguages, type Highlighter, type BundledLang
  */
 const SANITIZE_OPTIONS = {
   ALLOWED_URI_REGEXP:
-    /^(?:(?:https?|mailto|tel|callto|sms|asset|blob|data):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
+    /^(?:(?:https?|mailto|tel|callto|sms|asset|blob|data|openmd):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   FORBID_TAGS: ["style"],
 };
 

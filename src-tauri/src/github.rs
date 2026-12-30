@@ -55,7 +55,7 @@ fn valid_ref(s: &str) -> bool {
 }
 
 /// `github:OWNER/REPO@REF` → its parts. Rejects anything malformed: the host
-/// can arrive from an `mdviewer://` link.
+/// can arrive from an `openmd://` link.
 pub fn parse_host(host: &str) -> Result<Repo, String> {
     let invalid = || format!("Invalid GitHub location: {host:?} (expected github:owner/repo@branch)");
     let rest = host.strip_prefix(PREFIX).ok_or_else(invalid)?;
