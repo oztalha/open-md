@@ -115,6 +115,20 @@ function parseOpenSpecRaw(spec: string, defaultHost: string): OpenSpec {
   return { kind: "local", path: trimmed };
 }
 
+/**
+ * What to say about a link that can't be opened (null for a plain path):
+ * otherwise it'd be looked up as a file and reported as moved or deleted.
+ */
+export function linkProblem(spec: string): string | null {
+  if (/^mdviewer:\/\//i.test(spec)) {
+    return `This link uses the old mdviewer:// format. Change it to openmd:// to open it:\n\n${spec.replace(/^mdviewer/i, "openmd")}`;
+  }
+  if (/^openmd:\/\//i.test(spec)) {
+    return `This link can't be opened: it needs a valid host and a path, like openmd://open?host=HOST&path=/abs/file.md\n\n${spec}`;
+  }
+  return null;
+}
+
 /** Build an openmd:// deep link for a remote file (for docs / sharing). */
 export function remoteUrl(ref: RemoteRef): string {
   const params = new URLSearchParams({ host: ref.host, path: ref.path });

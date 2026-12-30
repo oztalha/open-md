@@ -5,6 +5,11 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+### Changed
+- Opening an old `mdviewer://` link says to change it to `openmd://` (and
+  shows the new link), and a link without a valid host or path says so,
+  instead of "File Not Found".
+
 ## [0.21.37] — 2026-12-30
 
 ### Changed

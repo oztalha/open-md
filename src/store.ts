@@ -23,7 +23,7 @@ import {
 } from "./ipc";
 import { allEditorViews, getEditorView } from "./editor/registry";
 import { useSettings } from "./settings";
-import { isGithubUrl, isValidHost, parseOpenSpec, plainPath, remoteUrl, splitLineSuffix } from "./remote";
+import { isGithubUrl, isValidHost, linkProblem, parseOpenSpec, plainPath, remoteUrl, splitLineSuffix } from "./remote";
 import { addRecent, getRecents, removeRecent } from "./recent";
 import { revealLine } from "./reveal";
 import { formatMarkdown } from "./format";
@@ -608,6 +608,11 @@ export const useStore = create<AppState>()((set, get) => ({
         continue;
       }
       const path = parsed.path;
+      const badLink = linkProblem(path);
+      if (badLink) {
+        await showError(badLink);
+        continue;
+      }
       const findOpen = () => Object.values(get().docs).find((d) => d.path === path);
 
       // Already open (or on its way)? Activate it instead of opening a second copy.

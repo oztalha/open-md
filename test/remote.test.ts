@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isGithubHost, isValidHost, parseOpenSpec, remoteUrl } from "../src/remote";
+import { isGithubHost, isValidHost, linkProblem, parseOpenSpec, remoteUrl } from "../src/remote";
 
 test("local paths stay local", () => {
   expect(parseOpenSpec("/Users/me/notes.md", "")).toEqual({ kind: "local", path: "/Users/me/notes.md" });
@@ -24,6 +24,9 @@ test("openmd:// deep links", () => {
 
 test("the old mdviewer:// scheme isn't a link any more", () => {
   expect(parseOpenSpec("mdviewer://open?host=box&path=/a.md", "").kind).toBe("local");
+  expect(linkProblem("mdviewer://open?host=box&path=/a.md")).toContain("openmd://open?host=box&path=/a.md");
+  expect(linkProblem("openmd://open?host=-bad&path=/a.md")).toContain("valid host");
+  expect(linkProblem("/tmp/mdviewer/a.md")).toBeNull();
 });
 
 test("hosts that ssh would read as options are rejected", () => {
