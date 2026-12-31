@@ -157,6 +157,10 @@ Each target has an `id` (used to remember where a document was published), a
 - `save` picks values out of a tool's reply (its structured content, or the JSON
   in its text) by dotted path, e.g. `"page.id"`. Two names are special: `id`
   identifies the published document, and `url` is the link.
+- An `update` step that reads the page can save its markdown as `page`. If the
+  site marks tables with `<!-- table:ID -->` lines, OpenMD hides those from your
+  file and puts them back in `{content}` for the steps after it, so the site
+  updates the same tables.
 - `urlTemplate` builds the link from saved values (e.g. `{id}`) when the reply
   doesn't include one. The link from the first publish is kept on updates.
 - `folders` lets the Publish dialog choose where a new page goes:

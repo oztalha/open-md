@@ -1000,6 +1000,28 @@ pub fn publish_place_image(file: String, dir: String) -> Result<String, String> 
     Ok(dest.display().to_string())
 }
 
+/// Whether a downloaded image (from `publish_download_image`) and another
+/// image file hold the same bytes, so an import can keep the file's own copy.
+#[tauri::command]
+pub async fn publish_same_image(file: String, other: String) -> Result<bool, String> {
+    let root = std::env::temp_dir().join("md-viewer-publish");
+    let src = PathBuf::from(&file).canonicalize().map_err(|e| e.to_string())?;
+    if !src.starts_with(root.canonicalize().map_err(|e| e.to_string())?) {
+        return Err("Only downloaded images can be compared".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let size = |p: &PathBuf| std::fs::metadata(p).ok().filter(|m| m.is_file()).map(|m| m.len());
+        let other = PathBuf::from(other);
+        if size(&src).is_none() || size(&src) != size(&other) {
+            return Ok(false);
+        }
+        let read = |p: &PathBuf| std::fs::read(p).map_err(|e| e.to_string());
+        Ok(read(&src)? == read(&other)?)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

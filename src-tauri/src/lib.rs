@@ -1253,6 +1253,7 @@ pub fn run() {
             publish::publish_upload_image,
             publish::publish_download_image,
             publish::publish_place_image,
+            publish::publish_same_image,
             github::github_resolve_url,
             github::gh_accounts,
             write_remote,

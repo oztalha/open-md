@@ -9,13 +9,13 @@ import {
   importTargets,
   linkWhenSaved,
   publishedFor,
-  localLinksFor,
+  pageForDoc,
   pageForLink,
   placeImagesWhenSaved,
   placeImportedImages,
   replaceDocText,
 } from "../publish";
-import { restoreLinks } from "../docLinks";
+import { getEditorView } from "../editor/registry";
 import { firstH1 } from "../pageIndex";
 import { keyForDoc } from "../annotations";
 import { basename } from "../types";
@@ -111,10 +111,10 @@ function Import() {
         await s.openPaths([sourceFile]);
         const doc = Object.values(useStore.getState().docs).find((d) => keyForDoc(d) === sourceFile);
         if (!doc) throw new Error(`Couldn't open ${fileLabel}.`);
-        // Links to pages published from files here point at those files again.
-        const markdown = restoreLinks(page.markdown, localLinksFor(doc, page.target.id));
+        const mine = await pageForDoc(doc, page, getEditorView(doc.id)?.state.doc.toString() ?? doc.content);
+        const markdown = mine.text;
         if (!(await replaceDocText(doc.id, markdown))) throw new Error(`Couldn't open ${fileLabel}.`);
-        await placeImportedImages(doc, page.images);
+        await placeImportedImages(doc, mine.images);
         setImportSource(sourceFile, { target: page.target.id, id: page.id, url: page.url, base: markdown });
         close();
         reportImages(page.imageErrors);

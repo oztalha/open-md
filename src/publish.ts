@@ -31,6 +31,7 @@ import {
   publishUploadImage,
   publishDownloadImage,
   publishPlaceImage,
+  publishSameImage,
   makeRemoteDir,
   uploadRemote,
   publishWriteTempBytes,
@@ -43,7 +44,8 @@ import { isGithubHost, splitGithubSpec } from "./remote";
 import { encryptPage, MIN_PASSWORD, newPageId } from "./pageCrypt";
 import { INDEX_CSS, firstH1, parseIndex, renderIndexBody, withEntry, withoutEntry } from "./pageIndex";
 import type { IndexEntry } from "./pageIndex";
-import { imageRefs, localDocLinks, localImageRefs, resolveLink, rewriteImages, rewriteLinks } from "./docLinks";
+import { keepLocalStyle, stripTableIds, withTableIds } from "./pageText";
+import { imageRefs, isLocalImageSrc, localDocLinks, localImageRefs, resolveLink, restoreLinks, rewriteImages, rewriteLinks } from "./docLinks";
 import { idFromLink, protectedPageId } from "./publishSearch";
 import type { McpResult, PublishStep, PublishTarget } from "./ipc";
 
@@ -515,6 +517,8 @@ async function runSteps(
         const value = pick(data, path);
         if (value != null && value !== "") vars[name] = String(value);
       }
+      // The page as it is now (an update step saved `page`): its tables keep their ids.
+      if (update === true && step.save?.page && vars.page) vars.content = withTableIds(vars.content, vars.page);
     }
   } finally {
     if (session !== undefined) void mcpClose(session);
@@ -715,8 +719,8 @@ export interface ImportedPage {
   id: string;
   url: string;
   markdown: string;
-  /** Images downloaded for the page: temp file, and the `images/…` path the markdown now uses. */
-  images: { file: string; rel: string }[];
+  /** Images downloaded for the page: temp file, the `images/…` path the markdown now uses, and its link. */
+  images: { file: string; rel: string; url: string }[];
   /** Images that couldn't be downloaded, with why (they keep their page link). */
   imageErrors: string[];
 }
@@ -749,13 +753,87 @@ async function downloadPageImages(
     try {
       const file = await publishDownloadImage(target.id, abs.href);
       const rel = `${IMPORT_IMAGES_DIR}/${basename(file)}`;
-      images.push({ file, rel });
+      images.push({ file, rel, url: abs.href });
       urls.set(src, rel);
     } catch (err) {
       imageErrors.push(`${src}: ${err instanceof Error ? err.message : String(err)}`);
     }
   });
   return { markdown: rewriteImages(markdown, urls), images, imageErrors };
+}
+
+/** Two links to one image: the same address, whatever the query (`?filename=…`). */
+function sameImageUrl(a: string, b: string): boolean {
+  try {
+    const [x, y] = [new URL(a), new URL(b)];
+    return x.origin === y.origin && x.pathname === y.pathname;
+  } catch {
+    return false;
+  }
+}
+
+export interface PageForDoc {
+  /** The page's text as `doc` would write it. */
+  text: string;
+  /** `doc`'s text to compare with: its links to the page's images already point at the copies to be saved. */
+  local: string;
+  /** Images to save next to `doc` (not those it already has under another name). */
+  images: ImportedPage["images"];
+  /** How many of them `doc` shows from the page's site today. */
+  imagesFromSite: number;
+  /** Rewrites an earlier page text the same way (the base of a merge). */
+  adapt: (pageText: string) => string;
+}
+
+/**
+ * A page pulled back into `doc`, minus differences nobody made: links to
+ * pages published from files here point at those files, an image `doc` has
+ * keeps its own path, and tables keep `doc`'s spacing.
+ */
+export async function pageForDoc(doc: Doc, page: ImportedPage, docText: string): Promise<PageForDoc> {
+  const where = doc.remote?.path ?? doc.path;
+  const baseDir = where ? where.slice(0, where.lastIndexOf("/")) : null;
+  const refs = imageRefs(docText);
+  const pageRels = new Set(page.images.map((i) => i.rel));
+
+  // Images in the file that the page doesn't name: maybe the same picture, under the file's own name.
+  const kept = new Map<string, string>();
+  const unmatched = page.images.filter((i) => !refs.includes(i.rel) && !refs.some((r) => sameImageUrl(r, i.url)));
+  if (unmatched.length) {
+    const mine = refs.filter((r) => isLocalImageSrc(r) && !pageRels.has(r));
+    await inParallel(mine, 4, async (src) => {
+      const path = resolveLink(baseDir, src);
+      if (!path) return;
+      try {
+        const file = doc.remote
+          ? await publishWriteTempBytes(basename(path), await readRemoteBytes(doc.remote.host, path))
+          : path;
+        for (const i of unmatched) {
+          if (!kept.has(i.rel) && (await publishSameImage(i.file, file))) {
+            kept.set(i.rel, src);
+            break;
+          }
+        }
+      } catch {
+        // Missing or unreadable here: the page's copy is used.
+      }
+    });
+  }
+
+  const saved = new Map<string, string>();
+  for (const r of refs) {
+    const i = page.images.find((image) => sameImageUrl(r, image.url));
+    if (i) saved.set(r, i.rel);
+  }
+  const local = rewriteImages(docText, saved);
+  const adapt = (text: string) => keepLocalStyle(local, rewriteImages(stripTableIds(text), kept));
+  return {
+    text: adapt(restoreLinks(page.markdown, localLinksFor(doc, page.target.id))),
+    local,
+    images: page.images.filter((i) => !kept.has(i.rel)),
+    imagesFromSite: new Set(saved.values()).size,
+    adapt,
+  };
 }
 
 /** Copy imported images into the `images/` folder next to `doc` (on this Mac or its host). */
@@ -814,7 +892,7 @@ export async function importFromLink(targets: PublishTarget[], link: string): Pr
     const vars: Record<string, string> = { id, url };
     await runSteps(target, "import", vars);
     if (vars.markdown == null) throw new Error(`${target.label}: the import steps didn't save "markdown"`);
-    return { target, id, url, ...(await downloadPageImages(target, url, vars.markdown)) };
+    return { target, id, url, ...(await downloadPageImages(target, url, stripTableIds(vars.markdown))) };
   }
   throw new Error(
     candidates.length

@@ -5,6 +5,17 @@ the format is based on [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.38] — 2026-12-31
+
+### Fixed
+- Update from Page and Import from Link no longer show differences nobody made:
+  the site's table id comments, table spacing (`|---|` and `| --- |`), a missing
+  last newline, and an image the file already has under another name. Images the
+  file shows from the site are saved next to it, and the dialog says so.
+- Publishing puts table ids back, so adding a table no longer moves another
+  table's column widths and colors onto it (needs `"save": {"page": …}` on the
+  update's read step; see docs/PUBLISHING.md).
+
 ### Changed
 - Opening an old `mdviewer://` link says to change it to `openmd://` (and
   shows the new link), and a link without a valid host or path says so,
@@ -977,6 +988,7 @@ Initial version: semi-WYSIWYG markdown editor with live preview, tiled panes,
 CSV/TSV tables, preview annotations, Prettier formatting, HTML export, and
 opening/editing files over SSH.
 
+[0.21.38]: https://github.com/oztalha/open-md/releases/tag/v0.21.38
 [0.21.37]: https://github.com/oztalha/open-md/releases/tag/v0.21.37
 [0.21.36]: https://github.com/oztalha/open-md/releases/tag/v0.21.36
 [0.21.35]: https://github.com/oztalha/open-md/releases/tag/v0.21.35

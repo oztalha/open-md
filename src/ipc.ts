@@ -281,6 +281,11 @@ export function publishPlaceImage(file: string, dir: string): Promise<string> {
   return invoke<string>("publish_place_image", { file, dir });
 }
 
+/** Whether a downloaded image and another image file are the same picture (same bytes). */
+export function publishSameImage(file: string, other: string): Promise<boolean> {
+  return invoke<boolean>("publish_same_image", { file, other });
+}
+
 /** Write bytes (base64) to a temp file for an upload; returns its path. */
 export function publishWriteTempBytes(name: string, data: string): Promise<string> {
   return invoke<string>("publish_write_temp_bytes", { name, data });

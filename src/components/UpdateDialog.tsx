@@ -5,13 +5,12 @@ import { publishTargets, showError } from "../ipc";
 import {
   importFromLink,
   importTargets,
-  localLinksFor,
+  pageForDoc,
   pageForLink,
   placeImportedImages,
   replaceDocText,
-  type ImportedPage,
+  type PageForDoc,
 } from "../publish";
-import { restoreLinks } from "../docLinks";
 import { keyForDoc } from "../annotations";
 import { getEditorView } from "../editor/registry";
 import { setImportSource, type ImportSource } from "../importSource";
@@ -37,9 +36,7 @@ type State =
       kind: "ready";
       source: ImportSource;
       label: string;
-      page: ImportedPage;
-      pageText: string;
-      local: string;
+      page: PageForDoc;
       diff: { lines: DiffLine[]; added: number; removed: number };
     };
 
@@ -78,16 +75,18 @@ function Update({ docId }: { docId: string }) {
           if (live) setState({ kind: "ask" });
           return;
         }
-        const target = targets.find((t) => t.id === source.target)!;
+        const targetId = source.target;
+        const target = targets.find((t) => t.id === targetId)!;
         if (live) setState({ kind: "loading", label: target.label });
-        const page = await importFromLink([target], source.url);
-        const pageText = restoreLinks(page.markdown, localLinksFor(doc, target.id));
+        const imported = await importFromLink([target], source.url);
         const view = getEditorView(docId);
-        const local = view ? view.state.doc.toString() : doc.content;
+        const page = await pageForDoc(doc, imported, view ? view.state.doc.toString() : doc.content);
+        // The last text brought in, written the same way, so only real changes merge.
+        if (source.base != null) source = { ...source, base: page.adapt(source.base) };
         // A pasted link is kept (no merge base yet: the file may differ from the page).
         if (asked) setImportSource(keyForDoc(doc)!, { target: source.target, id: source.id, url: source.url });
         if (live)
-          setState({ kind: "ready", source, label: target.label, page, pageText, local, diff: diffLines(local, pageText) });
+          setState({ kind: "ready", source, label: target.label, page, diff: diffLines(page.local, page.text) });
       } catch (err) {
         if (live) setState({ kind: "error", message: err instanceof Error ? err.message : String(err) });
       }
@@ -104,12 +103,12 @@ function Update({ docId }: { docId: string }) {
     if (!doc || !key) return;
     setBusy(true);
     const merged =
-      how === "merge" && state.source.base != null ? mergeWithPage(state.local, state.source.base, state.pageText) : null;
+      how === "merge" && state.source.base != null ? mergeWithPage(state.page.local, state.source.base, state.page.text) : null;
     try {
-      await replaceDocText(docId, merged ? merged.text : state.pageText);
+      await replaceDocText(docId, merged ? merged.text : state.page.text);
       await placeImportedImages(doc, state.page.images);
       const { at: _at, ...source } = state.source;
-      setImportSource(key, { ...source, base: state.pageText });
+      setImportSource(key, { ...source, base: state.page.text });
       close();
       if (merged?.conflicts)
         void showError(
@@ -122,10 +121,12 @@ function Update({ docId }: { docId: string }) {
   };
 
   const ready = state.kind === "ready" ? state : null;
-  const same = !!ready && ready.diff.lines.length === 0;
+  const sameText = !!ready && ready.diff.lines.length === 0;
+  const toSave = ready?.page.imagesFromSite ?? 0;
+  const same = sameText && toSave === 0;
   const base = ready?.source.base;
   // Merging only differs from replacing when this file changed since it was last brought in.
-  const canMerge = !!ready && base != null && ready.local !== base && ready.pageText !== base;
+  const canMerge = !!ready && base != null && ready.page.local !== base && ready.page.text !== base;
 
   return (
     <div className="settings-backdrop" onClick={() => !busy && close()}>
@@ -163,7 +164,13 @@ function Update({ docId }: { docId: string }) {
         )}
         {state.kind === "error" && <p className="publish-status rb-error">{state.message}</p>}
         {ready && same && <p className="publish-status">This file already matches the page.</p>}
-        {ready && !same && (
+        {ready && toSave > 0 && (
+          <p className="publish-status">
+            {sameText ? "The text already matches the page. " : ""}
+            {toSave} image{toSave === 1 ? "" : "s"} shown from {ready.label} will be saved next to this file.
+          </p>
+        )}
+        {ready && !sameText && (
           <>
             <p className="publish-status">
               Changes the page would make to this file:{" "}
@@ -201,7 +208,7 @@ function Update({ docId }: { docId: string }) {
           )}
           {ready && !same && (
             <button className="remote-prompt-open" onClick={() => void apply("replace")} disabled={busy}>
-              Replace with page
+              {sameText ? `Save image${toSave === 1 ? "" : "s"}` : "Replace with page"}
             </button>
           )}
         </div>
